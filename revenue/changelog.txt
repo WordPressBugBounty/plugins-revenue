@@ -1,3 +1,195 @@
+= 3.1.4 – 29 November 2026 =
+* Security: Prepare WooCommerce's excluded order statuses in analytics and campaign sorting, simplify the campaign counts query, and prepare schema migration clauses before combining them.
+* Improvement: Frequently Bought Together has no limit on suggested products. The builder now recommends up to 5 products instead.
+
+= 3.1.3 – 26 November 2026 =
+* Security: Sanitize and validate storefront add-to-cart requests, including legacy campaigns and the Buy X Get Y product page form.
+* Security: Legacy Bundle Discount add-to-cart requests are checked against the saved bundle before the cart changes.
+* Improvement: Analytics counters use a plugin-specific object cache group, and counts already queued under the previous group are kept.
+* Fix: Campaign output buffers always close in the same place they open, so a campaign can no longer close or leave open a buffer belonging to the theme or another plugin.
+* Fix: Analytics counts that fail to save are retried instead of lost, and counts for deleted campaigns are no longer recorded.
+* Fix: Bundles and Growth Tools accept products that are available on backorder.
+* Fix: Campaigns keep their full width on themes that shift wide-aligned blocks.
+
+= 3.1.2 – 18 November 2026 =
+* Security: Validate and sanitize REST input for Analytics, Settings and the Frequently Bought Together preview.
+* Improvement: Checkout visits are counted with the WooCommerce session instead of WowRevenue cookies, and the old revenue_cart_hash and revenue_cart_stats cookies are removed.
+* Improvement: Suggested privacy policy text describing the campaign activity WowRevenue records on the site.
+* Improvement: Activating the plugin no longer redirects to the WowRevenue dashboard.
+* Improvement: More accurate Pro feature descriptions in campaign settings and on the Overview upgrade card.
+* Fix: Volume Discount campaigns keep their saved offer type when reopened in the builder.
+* Fix: Plus separator icons in Bundle and Frequently Bought Together campaigns use the correct background shade.
+
+= 3.1.1 – 29 October 2026 =
+* Fix: Volume Discount on variable products shows the variation choices inside each tier and hides WooCommerce's own selector, even when the campaign's saved product differs from the product being viewed.
+* Fix: Removed a layout override that left blank space under Add to Cart on flex-based themes, such as Woodmart with Elementor, on mobile.
+* Fix: Frequently Bought Together finds its product on the Cart, Checkout and thank-you pages.
+* Fix: Cart and Checkout blocks match each campaign to the correct cart line when the product link is unavailable.
+* Fix: Next Order Coupon shortcodes in customer order emails render for the recipient's own order.
+* Fix: Legacy Buy X Get Y no longer leaves an empty cart row when its trigger product is removed, which could cause a mini-cart error.
+* Fix: Legacy campaigns display at the Checkout after-shipping position.
+* Fix: Full-width Countdown Timer and Spending Goal bars no longer overflow when they have padding.
+* Fix: Volume tiers using the {qty-x} and {qty-y} tags stay recognised as Buy X Get Y offers in the builder.
+* Improvement: Activation and deactivation messages show the campaign name instead of its ID.
+* Improvement: Clearer Pro feature descriptions and a more compact upgrade card on the Overview page.
+* Security: Verify order access before deriving thank-you campaign context and product permissions before linked-product changes.
+* Security: Restrict generated legacy design styles, scope shared WooCommerce searches, and filter stock HTML.
+* Security: Restrict public Mix and Match previews to eligible offers and validate quantities before variation processing.
+* Improvement: Keep mixed-tier dispatch implementation in the compatible extension and remove unused public impression ingestion.
+* Improvement: Apply the explicit HTML policy to generated price returns while preserving currency and RTL markup.
+* Fix: Preserve legacy popup, sitewide and shortcode styles outside HTML filtering, and keep cart/checkout before and after placements independent.
+
+= 3.1.0 – 27 October 2026 =
+* Fix: Preserve legacy campaign styles during late rendering and AJAX updates without repeating shared styles.
+* Fix: Apply FBT editor preview discounts once and refresh prices when switching the pricing basis.
+* Security: Escape dynamic campaign template attributes.
+* Security: Restore published V2 CSS sanitization, Bundle product guards, coupon checks, and verified installation failure handling.
+* Fix: Preserve configured AJAX URLs and PHP slider metadata in the legacy storefront scripts.
+* Fix: Align Analytics navigation and APIs with WooCommerce report permissions, including Shop Manager access.
+* Fix: Handle incomplete legacy offers and reward selections, restore floating Volume output, and load coupon email styling safely.
+* Fix: Legacy thank-you-only coupons skip missing My Account placements without PHP warnings.
+* Improvement: Versioned integration API and retirement of obsolete integration entry points.
+* Fix: Shipping caches now reflect available campaign capabilities when an extension becomes unavailable.
+* Fix: Installing a recommended plugin now requires a separate Activate action before enabling it.
+* New: Full legacy V2 campaign editor within the V3 administration interface.
+* New: Normal Discount creation in the V3 campaign gallery.
+* Improvement: Independent V2 data-format and editor API versioning, with protected V2/V3 save boundaries.
+* Fix: Preserve legacy settings and campaign ownership when editing, duplicating and managing campaigns.
+
+= 3.0.0 – 11 October 2026 =
+* Security: Added nonce verification to cart-total and product-view AJAX requests.
+* Fix: Existing v2 Free campaigns continue running on the storefront after upgrading.
+* Fix: Campaign initialization now waits for page content and deferred scripts to load.
+* Fix: Frequently Bought Together now respects individual quantity selections and synchronizes companion quantities only when required.
+* Fix: Buy X Get Y now respects the repeat-offer setting when calculating reward prices and accepts zero-discount rewards.
+* Fix: Volume Discount savings badges respect WooCommerce currency formatting, variable tiers honor the selected price basis, and preview titles match the storefront.
+* Fix: Custom campaign theme colors remain synchronized when switching templates.
+* Fix: Spending Goal fixed discounts remain selected when reopening and saving campaigns.
+* Fix: Mix and Match supports decimal tier amounts, handles variable gift selections correctly, and displays the selected bundle's regular total in Block Cart.
+* Fix: Improved free-gift quantity handling and labeling in Cart and Checkout blocks.
+* Fix: Campaign sales reports account for order status and refunds, and displayed revenue uses the store's currency formatting.
+* Fix: Improved legacy campaign variation styling, drawer layouts, and stock-scarcity messages.
+* New: Bundle Product, sell a bundle as a real WooCommerce product.
+* New: Mix and Match Product, let shoppers build their own box as a WooCommerce product.
+* New: Volume and Buy X Get Y offers now work with the Add to Cart button on the product page.
+* New: Legacy Campaigns page to manage campaigns created in v2.
+* New: Notice on campaigns that use features unavailable on the site.
+* Improvement: Rebuilt campaign builder and storefront for speed.
+* Fix: No usage limits and no third-party tracking in the free plugin.
+
+= 2.3.2 – 29 September 2026 =
+* Improvement: Renamed the plugin to "WowRevenue - Product Bundles & Bulk Discounts" for clarity in the plugin directory and admin list.
+* Improvement: Removed the Upgrade to Pro section and related UI components from the Overview page.
+
+= 2.3.1 – 27 September 2026 =
+* Security: Added AJAX nonce verification to the add-to-cart and coupon save actions.
+* Security: Sanitized theme and typography values before they are written into generated CSS, preventing stored CSS injection via the settings API.
+* Fix: Renamed AJAX actions and cache keys to use a consistent 'revenue_' prefix, and switched AJAX/admin URLs to dynamic references.
+* Fix: Removed unused campaign update code and redundant script enqueues from the single product view.
+* Improvement: Minor code cleanup across AJAX handlers and initialization hooks.
+
+= 2.3.0 – 20 September 2026 =
+* New: No usage limits in the free plugin. Create as many campaigns as you need, of any of the eight free types, with unlimited normal discounts, cloning, offer rows and campaign scheduling.
+* Privacy: Removed all telemetry and third-party services from the free plugin. No usage tracking, no IP lookup, no deactivation survey and no remotely loaded scripts. The free plugin now makes no outbound request of its own; everything that can contact an external server is listed under "External services" in this readme.
+* Security: Added capability and nonce checks to REST routes that were reachable without them.
+* Security: Escaped returned markup, added missing ABSPATH guards and switched remaining includes to require_once.
+* Improvement: Removed the legacy pre-2.0 rendering path. All campaigns now render through the current template, which cuts the plugin size and speeds up frontend rendering.
+* Improvement: Removed the in-plugin support widget. Support is available from the plugin's documentation and community links.
+
+= 2.2.15 – 18 September 2026 =
+* Security: Escaped previously unescaped buffered output in campaign rendering, popups, floating bars, and admin notices.
+* Security: Hardened extract() usage across campaign templates with EXTR_SKIP to prevent overwriting existing variables.
+* Security: Switched a direct database query to $wpdb->prepare() with placeholders.
+* Security: Sanitized posted product data in the Buy X Get Y add-to-cart handler.
+
+= 2.2.14 – 09 September 2026 =
+* Improvement: Performance Improved.
+
+= 2.2.13 – 30 August 2026 =
+* Fix: Tested for wordpress 7.1
+
+= 2.2.12 – 24 August 2026 =
+* Fix: Resolved slow campaign rendering by optimizing database queries.
+* Fix: Fixed add-to-cart failing for variable products with non-Latin attribute values.
+* Fix: Fixed variation attribute options not resolving correctly for non-Latin attribute names.
+* Fix: Corrected generated URLs missing a slash before the hash fragment.
+
+= 2.2.11 – 28 July 2026 =
+* Improvement: Refactored code for better maintainability.
+* Fix: Prevent frontend script load when file is missing.
+
+= 2.2.10 – 07 July 2026 = 
+* New: Custom UI update based on filter.
+* Fix: Smart tag descriptions now align with actual use.
+
+= 2.2.9 – 01 July 2026 = 
+* Improvement: UI widget dynamic updates alignment with custom hooks and filters.
+* Fix: Mobile menu error on navbar button.
+
+= 2.2.8 – 18 June 2026 = 
+* Improvement: Improved the Bundle Discount campaign functionality.
+
+= 2.2.7 – 11 June 2026 = 
+* Improvement: Performance Improved.
+
+= 2.2.6 – 09 June 2026 = 
+* New: Tested with new wordpress version.
+
+= 2.2.5 – 08 June 2026 = 
+* New: Bundle Discount Campaign is now compatible with WPML.
+* Fix: FluentCRM preview does not enqueue revenue frontend script anymore.
+* Improvement: Spending goal support for cart and checkokut page.
+
+= 2.2.4 – 18 May 2026 = 
+* New: Video tutorial for campaigns inside editor.
+* Fix: Attribute select option now supports different languages (e.g Hebrew).
+
+= 2.2.3 – 6 May 2026 = 
+* Fix: Added missing condition check.
+
+= 2.2.2 – 26 April 2026 = 
+* Fix: New translation strings added.
+* Fix: Resolved price display inconsistencies caused by tax settings and decimal rounding.
+* Fix: Offer price respects tax settings in frequently bought together.
+* Improvement: Added bundle discount block based cart and checkout support.
+* New: Bundle Discount compatibility with shoptimizer theme mini cart.
+
+= 2.2.1 – 15 April 2026 = 
+* Improvement: Converted modern array syntax to traditional array for improved multisite compatibility.
+
+= 2.2.0 – 08 April 2026 = 
+* Improvement: Added translation support for frontend toast notifications with localized messages.
+* Improvement: Refactored script localization for better reuse and maintainability.
+* Improvement: Added fallback messages for toast notifications to ensure consistent user feedback.
+* Fix: Prevented unnecessary page reload when no data is found in the Free Shipping Bar.
+
+= 2.1.5 – 19 February 2026 =
+* Improvement: Enhanced the performance of the Buy X Get Y campaign.
+
+= 2.1.4 – 09 February 2026 =
+* Fix: Free gift items are now added automatically on page load and when products are added to cart via forms, ensuring eligible rewards are not missed.
+* Fix: Corrected total calculation when multiple campaigns are active — campaigns are now detected accurately without duplication.
+
+= 2.1.3 – 03 February 2026 =
+* Fix: Corrected Volume Discount “Total saved” text — it now displays the proper saved amount.
+
+= 2.1.2 – 02 February 2026 =
+* New: Added a global base price filter to determine the price used before discount calculation for campaign types - Normal Discount, Bundle Discount, Volume Discount, Buy X Get Y, Free Shipping.
+* Improvement: Discount calculation now supports both regular price and sale price as the base price through the new filter logic.
+* Improvement: Display prices and save badges now respect the filtered base price across all supported campaigns.
+* Fix: Improved consistency between frontend displayed prices and cart/checkout calculated prices when custom base pricing is applied via extensions.
+
+= 2.1.1 – 28 January 2026 =
+* New: Added support for multiple variations in campaigns — total quantity and price now correctly calculate when multiple variations of the same product are in the cart.
+* Improvement: Enhanced shortcode rendering to properly detect the correct product context on all pages.
+* Fix: Corrected dynamic price updates for variable products in campaigns, ensuring accurate totals when selecting variations.  
+* Fix: Resolved default attribute and variation selection issues.  
+* Fix: Fixed frontend price mismatches — regular and offer prices now display correctly for all quantities.  
+* Fix: Corrected bundle discount handling for the same variation added from different offers — existing product quantities now increase instead of being ignored.
+
+= 2.1.0 – 04 January 2026 = 
+* Improvement: Optimized product selection logic to prevent redundant API calls.
+
 = 2.1.9 – 30 March 2026 =
 * Improvement: Improved tooltip behavior in Spending Goal campaigns for more consistent interaction in block based cart and checkout.
 * Improvement: Enhanced block-based rendering compatibility by ensuring scripts and styles load correctly.
@@ -36,33 +228,33 @@
 = 2.1.1 – 28 January 2026 =
 * New: Added support for multiple variations in campaigns — total quantity and price now correctly calculate when multiple variations of the same product are in the cart.
 * Improvement: Enhanced shortcode rendering to properly detect the correct product context on all pages.
-* Fix: Corrected dynamic price updates for variable products in campaigns, ensuring accurate totals when selecting variations.
-* Fix: Resolved default attribute and variation selection issues.
-* Fix: Fixed frontend price mismatches — regular and offer prices now display correctly for all quantities.
+* Fix: Corrected dynamic price updates for variable products in campaigns, ensuring accurate totals when selecting variations.  
+* Fix: Resolved default attribute and variation selection issues.  
+* Fix: Fixed frontend price mismatches — regular and offer prices now display correctly for all quantities.  
 * Fix: Corrected bundle discount handling for the same variation added from different offers — existing product quantities now increase instead of being ignored.
 
-= 2.1.0 – 04 January 2026 =
+= 2.1.0 – 04 January 2026 = 
 * Improvement: Optimized product selection logic to prevent redundant API calls.
 
-= 2.0.10 – 29 December 2025 =
+= 2.0.10 – 29 December 2025 = 
 * Fix: Resolved an issue where initial builder data was missing for Volume Discount and Mix & Match campaigns.
 * Fix: Addressed a deprecated SVG rendering notice.
 * Improvement: Improved the positioning and behavior of front-end popups and floating displays.
 * Improvement: Enhanced the builder settings panel with an improved UI/UX.
 
 = 2.0.9 – 22 December 2025 =
-* Fix: Corrected decimal precision issues in pricing and discounts to ensure proper rounding and display in mini carts.
-* Fix: Resolved automatic campaign update issues caused by multi-render scenarios.
-* Fix: Prevented unnecessary “unsaved changes” warnings when opening and closing campaigns without making edits.
-* Improvement: Simplified campaign editor state tracking for better performance and reliability.
+* Fix: Corrected decimal precision issues in pricing and discounts to ensure proper rounding and display in mini carts.  
+* Fix: Resolved automatic campaign update issues caused by multi-render scenarios.  
+* Fix: Prevented unnecessary “unsaved changes” warnings when opening and closing campaigns without making edits. 
+* Improvement: Simplified campaign editor state tracking for better performance and reliability.  
 * Improvement: Improved toolbar value tracking — changes in templates and builder elements are now accurately detected.
 
 = 2.0.8 – 03 December 2025 =
-* Improvement: Enhanced global style handling — updated logic to ensure styles apply correctly and independently.
-* Improvement: Added toast notification when styles are applied successfully.
-* Improvement: General stability improvements using guard clauses for cleaner processing.
-* Improvement: Increased z-index of frontend toasters to prevent them from being hidden under the navbar.
-* Fix: Resolved warning in product search (admin) caused by object-to-string conversion.
+* Improvement: Enhanced global style handling — updated logic to ensure styles apply correctly and independently.  
+* Improvement: Added toast notification when styles are applied successfully.  
+* Improvement: General stability improvements using guard clauses for cleaner processing.  
+* Improvement: Increased z-index of frontend toasters to prevent them from being hidden under the navbar.  
+* Fix: Resolved warning in product search (admin) caused by object-to-string conversion.  
 * Fix: Prevented multi-render issue in campaign layouts; only unique campaigns now appear when multiple campaigns exist on a single product.
 * Fix: Corrected style syncing issue by cloning objects before processing to avoid reference conflicts.
 
@@ -114,17 +306,17 @@
 * Improvement: Updated Contents in builder.
 
 = 2.0.0 – 20 October 2025 =
-* New: Grid and List for better discount showcasing.
+* New: Grid and List for better discount showcasing. 
 * New: Builder restructure and redesign.
 * New: Overall plugin performance optimization.
 * New: Template system created and added for all campaigns.
-* New: New discount styling system for discount campaigns.
-* New: Preset color palette added as style settings.
+* New: New discount styling system for discount campaigns. 
+* New: Preset color palette added as style settings. 
 * New: New templates can be created and saved for discount campaigns.
 * New: Device-wise typography setup.
 * New: Device-wise campaign appearance customization.
 * New: Campaign visibility options added for different devices (Laptop, Tablet, Mobile).
-* New: Campaign Grid option for product visibility.
+* New: Campaign Grid option for product visibility. 
 * New: Added Variable Product Support.
 * New: Given Support for in-page, floating, and pop-up design dynamically.
 

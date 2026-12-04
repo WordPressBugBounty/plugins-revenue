@@ -1,14 +1,18 @@
-<?php //phpcs:ignore Generic.Files.LineEndings.InvalidEOLChar
+<?php
 /**
  * Revenue Ajax
  *
  * @package Revenue
  */
 
-namespace Revenue;
+namespace Revenue\Includes;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
+use Revenue\Includes\Services\Campaign_Add_To_Cart_Service;
+use Revenue\Includes\Utils\Campaign_Cart_Request;
 use WC_AJAX;
 use WC_Data_Store;
 use WP_Query;
@@ -24,6 +28,7 @@ class Revenue_Ajax {
 	 * Constructor
 	 */
 	public function __construct() {
+		add_filter( 'woocommerce_add_to_cart_fragments', array( $this, 'purestart_header_cart_fragment' ) );
 		add_action( 'wp_ajax_revenue_add_to_cart', array( $this, 'add_to_cart' ) );
 		add_action( 'wc_ajax_revenue_add_to_cart', array( $this, 'add_to_cart' ) );
 		add_action( 'wp_ajax_nopriv_revenue_add_to_cart', array( $this, 'add_to_cart' ) );
@@ -31,694 +36,249 @@ class Revenue_Ajax {
 		add_action( 'wp_ajax_nopriv_revenue_add_bundle_to_cart', array( $this, 'add_bundle_to_cart' ) );
 		add_action( 'wp_ajax_revenue_close_popup', array( $this, 'close_popup' ) );
 		add_action( 'wp_ajax_nopriv_revenue_close_popup', array( $this, 'close_popup' ) );
-		add_action( 'wp_ajax_revenue_count_impression', array( $this, 'count_impression' ) );
-		add_action( 'wp_ajax_nopriv_revenue_count_impression', array( $this, 'count_impression' ) );
 
-		add_filter( 'revenue_rest_before_prepare_campaign', array( $this, 'modify_campaign_rest_response' ) );
-
-		add_action( 'wp_ajax_revenue_get_product_price', array( $this, 'get_product_price' ) );
-
-		add_action( 'wp_ajax_revenue_activate_woocommerce', array( $this, 'activate_woocommerce' ) );
-
-		add_action( 'wp_ajax_revenue_install_woocommerce', array( $this, 'install_woocommerce' ) );
-
-		add_action( 'wp_ajax_revenue_get_search_suggestion', array( $this, 'get_search_suggestion' ) );
 		add_action( 'wp_ajax_revenue_get_cart_total', array( $this, 'get_cart_total' ) );
 		add_action( 'wp_ajax_nopriv_revenue_get_cart_total', array( $this, 'get_cart_total' ) );
 
-		add_action( 'wp_ajax_revenue_get_campaign_offer_items', array( $this, 'get_offer_items' ) );
+		add_action( 'wp_ajax_revenue_prepare_live_preview_cart', array( $this, 'prepare_live_preview_cart' ) );
 
-		add_action( 'wp_ajax_revenue_get_trigger_items', array( $this, 'get_trigger_items' ) );
+		add_action( 'wp_ajax_revenue_get_campaign_html', array( $this, 'get_campaign_html' ) );
+		add_action( 'wp_ajax_nopriv_revenue_get_campaign_html', array( $this, 'get_campaign_html' ) );
+
+		// Single-owner shared AJAX handler routed by campaign runtime
+		add_action( 'wp_ajax_revenue_update_product_views', array( $this, 'update_product_views' ) );
+		add_action( 'wp_ajax_nopriv_revenue_update_product_views', array( $this, 'update_product_views' ) );
 	}
 
 	/**
-	 * Campaign types whose trigger search returns products without their variations.
+	 * Refresh the Pure Start theme's header cart after AJAX cart changes.
 	 *
-	 * @param string $campaign_type Campaign type slug.
-	 * @return bool
+	 * @param array $fragments WooCommerce cart fragments.
+	 * @return array
 	 */
-	private static function trigger_search_drops_children( $campaign_type ) {
-		$types = apply_filters(
-			'revenue_campaign_trigger_search_drops_children_types',
-			array( 'normal_discount', 'bundle_discount', 'volume_discount', 'buy_x_get_y' )
-		);
+	public function purestart_header_cart_fragment( $fragments ) {
+		if (
+			'pe-purestart' !== get_template()
+			|| ! WC()->cart
+		) {
+			return $fragments;
+		}
 
-		return in_array( $campaign_type, (array) $types, true );
+		$count = WC()->cart->get_cart_contents_count();
+
+		$revenue_ajax_buffer_level = ob_get_level();
+		ob_start();
+		try {
+			?>
+		<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="main-header__cart">
+			<span class="icon icon--20 icon-lg--32">
+				<svg viewBox="0 0 32 32">
+					<use xlink:href="#icon-add_to_cart"></use>
+				</svg>
+			</span>
+			<?php if ( $count > 0 ) : ?>
+				<span class="badge badge--white"><?php echo esc_html( $count ); ?></span>
+			<?php endif; ?>
+		</a>
+		<?php
+
+			if ( ob_get_level() <= $revenue_ajax_buffer_level || ! ( ob_get_status()['flags'] & PHP_OUTPUT_HANDLER_REMOVABLE ) ) {
+				throw new \RuntimeException( 'Could not close the campaign output buffer.' );
+			}
+			$fragments['a.main-header__cart'] = ob_get_clean();
+		} finally {
+			while ( ob_get_level() > $revenue_ajax_buffer_level && ( ob_get_status()['flags'] & PHP_OUTPUT_HANDLER_REMOVABLE ) ) {
+				ob_end_clean();
+			}
+		}
+
+		return $fragments;
 	}
 
 	/**
-	 * Campaign types whose trigger search leaves out the parent product itself.
-	 *
-	 * @param string $campaign_type Campaign type slug.
-	 * @return bool
-	 */
-	private static function trigger_search_skips_parent( $campaign_type ) {
-		$types = apply_filters( 'revenue_campaign_trigger_search_skips_parent_types', array( 'buy_x_get_y' ) );
-
-		return in_array( $campaign_type, (array) $types, true );
-	}
-
-	/**
-	 * Authorize dashboard data access; callers also verify the request nonce.
+	 * Get campaign HTML via AJAX for legacy V2 and native V3.
 	 *
 	 * @return void
 	 */
-	private function verify_dashboard_capability() {
-		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You do not have permission to manage campaigns.', 'revenue' ) ), 403 );
+	public function get_campaign_html() {
+		check_ajax_referer( 'revenue-add-to-cart', 'security' );
+
+		$campaign_id = isset( $_GET['campaign_id'] ) ? absint( $_GET['campaign_id'] ) : ( isset( $_GET['campaignId'] ) ? absint( $_GET['campaignId'] ) : 0 );
+		if ( ! $campaign_id ) {
+			// V2 Cart and Checkout Blocks request campaign markup by position.
+			if ( isset( $_GET['position'] ) && class_exists( '\\Revenue\\Revenue_Campaign' ) ) {
+				( new \Revenue\Revenue_Campaign() )->get_campaign_html();
+				return;
+			}
+			wp_send_json_error( array( 'message' => __( 'Missing campaign ID.', 'revenue' ) ), 400 );
+			return;
 		}
+
+		$runtime = \Revenue\Includes\Legacy_V2\Legacy_V2_Router::get_runtime_for_campaign_id( $campaign_id );
+
+		if ( 'v2' === $runtime ) {
+			if ( class_exists( '\\Revenue\\Revenue_Campaign' ) ) {
+				$campaign_instance = new \Revenue\Revenue_Campaign();
+				$campaign_instance->get_campaign_html();
+				exit;
+			}
+		}
+
+		wp_send_json_error( array( 'message' => __( 'Invalid campaign or runtime.', 'revenue' ) ), 400 );
+	}
+
+	/**
+	 * Single-owner router for revenue_update_product_views.
+	 */
+	public function update_product_views() {
+		check_ajax_referer( 'revenue-add-to-cart', 'security' );
+
+		$campaign_id = isset( $_REQUEST['campaignId'] ) ? absint( $_REQUEST['campaignId'] ) : ( isset( $_REQUEST['campaign_id'] ) ? absint( $_REQUEST['campaign_id'] ) : 0 );
+		if ( ! $campaign_id ) {
+			wp_send_json_error( array( 'message' => __( 'Missing campaign ID.', 'revenue' ) ), 400 );
+		}
+		$runtime = \Revenue\Includes\Legacy_V2\Legacy_V2_Router::get_runtime_for_campaign_id( $campaign_id );
+
+		if ( 'v2' === $runtime ) {
+			if ( class_exists( '\\Revenue\\Revenue_Stock_Scarcity' ) ) {
+				\Revenue\Revenue_Stock_Scarcity::instance()->update_product_views_ajax();
+				exit;
+			}
+		} elseif ( 'v3' === $runtime ) {
+			if ( has_action( 'revenue_ajax_update_product_views' ) ) {
+				do_action( 'revenue_ajax_update_product_views' );
+				exit;
+			}
+		}
+
+		wp_send_json_error( array( 'message' => __( 'Stock Scarcity handler unavailable.', 'revenue' ) ), 400 );
+	}
+
+	/**
+	 * Prepare the current cart for admin live preview.
+	 *
+	 * @return void
+	 */
+	public function prepare_live_preview_cart() {
+		check_ajax_referer( 'revenue-dashboard', 'nonce' );
+
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You are not allowed to preview this cart.', 'revenue' ),
+				),
+				403
+			);
+		}
+
+		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+
+		if ( function_exists( 'wc_load_cart' ) && function_exists( 'WC' ) && ! WC()->cart ) {
+			wc_load_cart();
+		}
+
+		if ( ! $product_id || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Unable to prepare preview cart.', 'revenue' ),
+				),
+				400
+			);
+		}
+
+		WC()->cart->empty_cart();
+
+		$cart_item_key = WC()->cart->add_to_cart( $product_id );
+
+		if ( ! $cart_item_key ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Unable to add product to preview cart.', 'revenue' ),
+				),
+				400
+			);
+		}
+
+		WC()->cart->calculate_totals();
+		WC()->cart->set_session();
+
+		wp_send_json_success(
+			array(
+				'cart_item_key' => $cart_item_key,
+			)
+		);
 	}
 
 	public function get_cart_total() {
 		check_ajax_referer( 'revenue-add-to-cart', false );
 
-		if ( WC()->cart ) {
-			// Recalculate totals before getting the cart total
-			WC()->cart->calculate_totals();
+		$cart               = WC()->cart;
+		$cart_items_before  = $cart ? array_keys( $cart->get_cart() ) : array();
+		$removed_cart_items = array();
 
-			// unnecessary as this action is done in calculate_totals()
-			// do_action( 'woocommerce_before_calculate_totals', WC()->cart );
+		if ( $cart ) {
+			// Recalculate totals before getting the cart total.
+			$cart->calculate_totals();
+			$removed_cart_items = array_values(
+				array_diff( $cart_items_before, array_keys( $cart->get_cart() ) )
+			);
+
+			if ( ! empty( $removed_cart_items ) ) {
+				$cart->set_session();
+			}
 		}
 
 		$cart_total    = 0;
 		$cart_subtotal = 0;
 
-		if ( wc_prices_include_tax() ) {
-			$cart_total = WC()->cart->get_cart_contents_total() + WC()->cart->get_cart_contents_tax();
-		} else {
-			$cart_total = WC()->cart->get_cart_contents_total();
+		if ( $cart && $cart->display_prices_including_tax() ) {
+			$cart_total = $cart->get_cart_contents_total() + $cart->get_cart_contents_tax();
+		} elseif ( $cart ) {
+			$cart_total = $cart->get_cart_contents_total();
 		}
 
-		if ( WC()->cart->display_prices_including_tax() ) {
-			$cart_subtotal = WC()->cart->get_subtotal() + WC()->cart->get_subtotal_tax();
+		if ( $cart && $cart->display_prices_including_tax() ) {
+			$cart_subtotal = $cart->get_subtotal() + $cart->get_subtotal_tax();
 
-		} else {
-			$cart_subtotal = WC()->cart->get_subtotal();
+		} elseif ( $cart ) {
+			$cart_subtotal = $cart->get_subtotal();
 		}
 
-		wp_send_json_success(
+		$response_data = array(
+			'cart_total'         => $cart_total,
+			'subtotal'           => $cart_subtotal,
+			'items_count'        => $cart ? $cart->get_cart_contents_count() : 0,
+			'removed_cart_items' => $removed_cart_items,
+		);
+
+		if ( $cart && ! empty( $removed_cart_items ) ) {
+			$response_data = $this->with_cart_fragments( $response_data );
+		}
+
+		wp_send_json_success( $response_data );
+	}
+
+	/**
+	 * Include the current mini-cart fragments in an AJAX response.
+	 *
+	 * @param array $response_data Response data.
+	 * @return array
+	 */
+	private function with_cart_fragments( array $response_data ): array {
+		$mini_cart = \Revenue\Includes\Templates\Template_Engine::capture( 'woocommerce_mini_cart' );
+
+		$response_data['fragments'] = apply_filters(
+			'woocommerce_add_to_cart_fragments',
 			array(
-				'cart_total'  => $cart_total,
-				'subtotal'    => $cart_subtotal,
-				'items_count' => WC()->cart ? WC()->cart->get_cart_contents_count() : 0,
+				'div.widget_shopping_cart_content' => '<div class="widget_shopping_cart_content">' . $mini_cart . '</div>',
 			)
 		);
+		$response_data['cart_hash'] = WC()->cart->get_cart_hash();
+
+		return $response_data;
 	}
-
-
-	public function get_trigger_items() {
-		$this->verify_dashboard_capability();
-		check_ajax_referer( 'revenue-dashboard', 'security' );
-
-		$type = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : '';
-
-		$trigger_type = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : '';
-
-		$search_keyword = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
-
-		$data = array();
-
-		$source = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : '';
-
-		$campaign_type = isset( $_GET['campaign_type'] ) ? sanitize_text_field( wp_unslash( $_GET['campaign_type'] ) ) : '';
-
-		$response_data = array();
-
-		switch ( $trigger_type ) {
-			case 'products':
-				$response_data = $this->search_products( $search_keyword );
-				break;
-			case 'category':
-				$response_data = $this->search_categories( $search_keyword );
-				break;
-			default:
-				// code...
-				break;
-		}
-
-		$response_data = apply_filters( 'revenue_campaign_trigger_items', $response_data, $search_keyword, $trigger_type, $campaign_type );
-
-		wp_send_json( $response_data );
-	}
-
-	/**
-	 * Search for WooCommerce products by term.
-	 *
-	 * @param string $term Search term.
-	 * @param bool   $include_variations Whether to include product variations.
-	 * @return array List of found products.
-	 */
-	public function search_products( $term, $include_variations = false ) {
-
-		if ( isset( $_GET['limit'] ) && ! empty( wp_unslash( $_GET['limit'] ) ) ) { //phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$limit = absint( wp_unslash( $_GET['limit'] ) ); //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		} else {
-			$limit = absint( apply_filters( 'woocommerce_json_search_limit', 30 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
-		}
-		$source         = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$trigger_action = isset( $_GET['trigger_action'] ) ? sanitize_text_field( wp_unslash( $_GET['trigger_action'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$include_cats   = isset( $_GET['include_cats'] ) ? array_map( 'absint', wp_unslash( $_GET['include_cats'] ) ) : false; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-		$data_store = WC_Data_Store::load( 'product' );
-		$ids        = $data_store->search_products( $term, '', (bool) $include_variations, false, $limit * 2 ); // Fetch more than the limit to account for exclusions.
-
-		$products      = array();
-		$campaign_type = isset( $_GET['campaign_type'] ) ? sanitize_text_field( wp_unslash( $_GET['campaign_type'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-		foreach ( $ids as $product_id ) {
-			$product = wc_get_product( $product_id );
-
-			// Skip non-published products
-			if ( ! $product || $product->get_status() !== 'publish' ) {
-				continue;
-			}
-
-			if ( $product && $product->is_in_stock() ) {
-
-				// Check if trigger_action is "exclude" and validate include_cats.
-				if ( 'exclude' === $trigger_action && ! empty( $include_cats ) ) {
-					$product_categories = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
-					if ( empty( array_intersect( $product_categories, $include_cats ) ) ) {
-						continue; // Skip products not in the included categories.
-					}
-				}
-
-				$chilren      = $product->get_children();
-				$child_data   = array();
-				$product_link = get_permalink( $product_id );
-
-				if ( is_array( $chilren ) ) {
-					foreach ( $chilren as $child_id ) {
-						$child = wc_get_product( $child_id );
-						// Skip non-published child variations
-						if ( $child && $child->is_in_stock() && $child->get_status() === 'publish' ) {
-							$parent_id   = $child->get_parent_id();
-							$parent      = wc_get_product( $parent_id );
-							$parent_name = $parent ? $parent->get_name() : '';
-							$attributes  = $child->get_attributes();
-
-							$attribute_parts = array();
-
-							foreach ( $attributes as $attr_key => $value ) {
-								$taxonomy = str_replace( 'attribute_', '', $attr_key );
-								// check if the product is an object
-								// which means it is a simple product created from a variation.
-								// skip it.
-								if ( is_object( $value ) ) {
-									continue;
-								}
-								if ( taxonomy_exists( $taxonomy ) ) {
-									$taxonomy_obj      = get_taxonomy( $taxonomy );
-									$label             = $taxonomy_obj ? $taxonomy_obj->labels->singular_name : ucfirst( $taxonomy );
-									$term              = get_term_by( 'slug', $value, $taxonomy );
-									$value_name        = $term ? $term->name : $value;
-									$attribute_parts[] = "{$label}: {$value_name}";
-								} else {
-									$label             = ucfirst( str_replace( '_', ' ', $taxonomy ) );
-									$attribute_parts[] = "{$label}: {$value}";
-								}
-							}
-
-							$full_name = $parent_name . ' – ' . implode( ', ', $attribute_parts );
-
-							$child_data[] = array(
-								'item_id'       => $child_id,
-								'item_name'     => rawurldecode( wp_strip_all_tags( $full_name ) ),
-								'thumbnail'     => wp_get_attachment_url( $child->get_image_id() ),
-								'regular_price' => $child->get_regular_price(),
-								'sale_price'    => $child->get_sale_price(),
-								'parent'        => $product_id,
-								'parent_id'     => $parent_id,
-								'url'           => $child->get_permalink(),
-							);
-						}
-					}
-				}
-
-				$product_data = array(
-					'item_id'       => $product_id,
-					'url'           => get_permalink( $product_id ),
-					'item_name'     => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-					'thumbnail'     => wp_get_attachment_url( $product->get_image_id() ),
-					'regular_price' => $product->get_regular_price(),
-					'sale_price'    => $product->get_sale_price(),
-					'children'      => $child_data,
-				);
-
-				if ( 'trigger' === $source ) {  // bundle_discount type doesn't add to products list.
-					if ( self::trigger_search_drops_children( $campaign_type ) ) {
-						$product_data['children'] = array();
-					}
-				}
-
-				if ( 'bundle_discount' !== $product->get_type() ) {
-					$products[] = $product_data;
-				}
-
-				// Break if we reach the limit.
-				if ( count( $products ) >= $limit ) {
-					break;
-				}
-			}
-		}
-
-		return array_slice( $products, 0, $limit ); // Ensure the final result respects the limit.
-	}
-
-	/**
-	 * Get trigger and offer search suggestion.
-	 *
-	 * @return mixed
-	 */
-	public function get_search_suggestion() {
-		$this->verify_dashboard_capability();
-		check_ajax_referer( 'revenue-dashboard', 'security' );
-
-		$type           = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$source         = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$campaign_type  = isset( $_GET['campaign_type'] ) ? sanitize_text_field( wp_unslash( $_GET['campaign_type'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$trigger_action = isset( $_GET['trigger_action'] ) ? sanitize_text_field( wp_unslash( $_GET['trigger_action'] ) ) : ''; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$include_cats   = isset( $_GET['include_cats'] ) ? array_map( 'absint', wp_unslash( $_GET['include_cats'] ) ) : false; //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-		$data = array();
-
-		if ( 'products' === $type ) {
-			$args = array(
-				'limit'        => 10, // Fetch more than necessary to account for exclusions.
-				'orderby'      => 'date',
-				'order'        => 'ASC',
-				'stock_status' => 'instock',
-			);
-
-			// Only fetch published products
-			$args['status'] = 'publish';
-
-			$products = wc_get_products( $args );
-
-			foreach ( $products as $product ) {
-				if ( $product && $product->is_in_stock() ) {
-					// Handle trigger_action and include_cats filtering.
-					if ( 'exclude' === $trigger_action && ! empty( $include_cats ) ) {
-						$product_categories = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
-						if ( empty( array_intersect( $product_categories, $include_cats ) ) ) {
-							continue; // Skip products not in the included categories.
-						}
-					}
-
-					$full_name    = $product ? $product->get_name() : '';
-					$children     = $product->get_children();
-					$child_data   = array();
-					$product_link = get_permalink( $product->get_id() );
-
-					if ( is_array( $children ) ) {
-						foreach ( $children as $child_id ) {
-							$child = wc_get_product( $child_id );
-							if ( 'offer' === $source ) {
-								if ( $child && $child->is_type( 'variation' ) ) {
-									$parent_id   = $child->get_parent_id();
-									$parent      = wc_get_product( $parent_id );
-									$parent_name = $parent ? $parent->get_name() : '';
-									$attributes  = $child->get_attributes();
-
-									$attribute_parts = array();
-
-									foreach ( $attributes as $attr_key => $value ) {
-										$taxonomy = str_replace( 'attribute_', '', $attr_key );
-										if ( taxonomy_exists( $taxonomy ) ) {
-											$taxonomy_obj      = get_taxonomy( $taxonomy );
-											$label             = $taxonomy_obj ? $taxonomy_obj->labels->singular_name : ucfirst( $taxonomy );
-											$term              = get_term_by( 'slug', $value, $taxonomy );
-											$value_name        = $term ? $term->name : $value;
-											$attribute_parts[] = "{$label}: {$value_name}";
-										} else {
-											$label             = ucfirst( str_replace( '_', ' ', $taxonomy ) );
-											$attribute_parts[] = "{$label}: {$value}";
-										}
-									}
-
-									$child_name = $parent_name . ' – ' . implode( ', ', $attribute_parts );
-								}
-							}
-
-							if ( $child && $child->is_in_stock() ) {
-								// Skip non-published child variations
-								if ( $child->get_status() !== 'publish' ) {
-									continue;
-								}
-								$child_data[] = array(
-									'item_id'       => $child_id,
-									'item_name'     => 'offer' === $source ? $child_name : $full_name,
-									'thumbnail'     => wp_get_attachment_url( $child->get_image_id() ),
-									'regular_price' => $child->get_regular_price(),
-									'parent_id'     => $product->get_id(),
-									'url'           => $child->get_permalink(),
-								);
-							}
-						}
-					}
-
-					$product_data = array(
-						'item_id'        => $product->get_id(),
-						'url'            => $product_link,
-						// 'item_name'      => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-						'item_name'      => $full_name,
-						'thumbnail'      => wp_get_attachment_url( $product->get_image_id() ),
-						'regular_price'  => $product->get_regular_price(),
-						'children'       => $child_data,
-						'show_attribute' => 'variable' === $product->get_type(),
-					);
-
-					if ( 'trigger' == $source ) {
-						if ( self::trigger_search_drops_children( $campaign_type ) ) {
-							$product_data['children'] = array();
-						}
-						$data[] = $product_data;
-					} else {
-						$data[] = $product_data;
-					}
-				}
-			}
-		} elseif ( 'category' === $type ) {
-			$category_args = array(
-				'taxonomy' => 'product_cat',
-				'number'   => 5,
-				'orderby'  => 'name',
-				'order'    => 'ASC',
-			);
-
-			$categories = get_terms( $category_args );
-
-			foreach ( $categories as $category ) {
-				if ( ! is_wp_error( $category ) ) {
-					$data[] = array(
-						'item_id'   => $category->term_id,
-						'item_name' => $category->name,
-						'url'       => get_term_link( $category ),
-						'thumbnail' => get_term_meta( $category->term_id, 'thumbnail_id', true )
-							? wp_get_attachment_url( get_term_meta( $category->term_id, 'thumbnail_id', true ) )
-							: wc_placeholder_img_src(),
-					);
-				}
-			}
-		}
-
-		// Limit the final output to ensure it respects the requested number.
-		$data = array_slice( $data, 0, 5 ); // Adjust to your desired limit.
-
-		$data = apply_filters( 'revenue_campaign_search_suggestion_data', $data, $type, $campaign_type, $source );
-
-		wp_send_json_success( $data );
-	}
-
-	public function search_categories( $term ) {
-
-		$found_categories = array();
-		$args             = array(
-			'taxonomy'   => array( 'product_cat' ),
-			'orderby'    => 'id',
-			'order'      => 'ASC',
-			'hide_empty' => false,
-			'fields'     => 'all',
-			'name__like' => $term,
-		);
-
-		$terms = get_terms( $args );
-
-		$data = array();
-
-		if ( $terms ) {
-			foreach ( $terms as $term ) {
-				$term->formatted_name = '';
-
-				$ancestors = array();
-				if ( $term->parent ) {
-					$ancestors = array_reverse( get_ancestors( $term->term_id, 'product_cat' ) );
-					foreach ( $ancestors as $ancestor ) {
-						$ancestor_term = get_term( $ancestor, 'product_cat' );
-						if ( $ancestor_term ) {
-							$term->formatted_name .= $ancestor_term->name . ' > ';
-						}
-					}
-				}
-
-				$term->parents                      = $ancestors;
-				$term->formatted_name              .= $term->name . ' (' . $term->count . ')';
-				$found_categories[ $term->term_id ] = $term;
-
-				$data[] = array(
-					'item_id'   => $term->term_id,
-					'item_name' => $term->name,
-					'url'       => get_term_link( $term ),
-					'thumbnail' => get_term_meta( $term->term_id, 'thumbnail_id', true )
-						? wp_get_attachment_url( get_term_meta( $term->term_id, 'thumbnail_id', true ) )
-						: wc_placeholder_img_src(),
-				);
-			}
-		}
-
-		return $data;
-	}
-
-	/**
-	 * Get Product price
-	 *
-	 * @return mixed
-	 */
-	public function get_product_price() {
-		check_ajax_referer( 'revenue-get-product-price', false );
-
-		$product_id = isset( $_GET['product_id'] ) ? sanitize_text_field( wp_unslash( $_GET['product_id'] ) ) : '';
-
-		$product = wc_get_product( $product_id );
-		$data    = array();
-		if ( $product ) {
-			$data['sale_price']    = $product->get_sale_price();
-			$data['regular_price'] = $product->get_regular_price();
-		}
-
-		return wp_send_json_success( $data );
-	}
-
-	/**
-	 * Modify campaign rest response
-	 *
-	 * @param array $data Data.
-	 * @return mixed
-	 */
-	public function modify_campaign_rest_response( $data ) {
-
-		if ( empty( $data['is_show_free_shipping_bar'] ) ) {
-			$data['is_show_free_shipping_bar'] = 'yes';
-		}
-
-		if ( empty( $data['all_goals_complete_message'] ) ) {
-			$data['all_goals_complete_message'] = __( 'Awesome! 😊 You’ve unlocked the ultimate reward! 🏆', 'revenue' );
-		}
-
-		if ( empty( $data['campaign_display_style'] ) ) {
-			$data['campaign_display_style'] = 'inpage';
-		}
-		if ( empty( $data['campaign_builder_view'] ) ) {
-			$data['campaign_builder_view'] = 'list';
-		}
-		if ( is_null( $data['offers'] ) ) {
-			$data['offers'] = array();
-		}
-
-		if ( ! isset( $data['add_to_cart_animation_type'] ) ) {
-			$data['add_to_cart_animation_type'] = 'shake';
-		}
-		if ( isset( $data['offers'] ) ) {
-
-			foreach ( $data['offers'] as $idx => $offer ) {
-
-				$products_data = array();
-				foreach ( $offer['products'] as $product_id ) {
-					if ( ! $product_id ) {
-						continue;
-					}
-
-					$parent_id = '';
-					$parent    = '';
-					$product   = wc_get_product( $product_id );
-
-					if ( $product && $product->is_type( 'variation' ) ) {
-						$parent_id   = $product->get_parent_id();
-						$parent      = wc_get_product( $parent_id );
-						$parent_name = $parent ? $parent->get_name() : '';
-						$attributes  = $product->get_attributes();
-
-						$attribute_parts = array();
-
-						foreach ( $attributes as $key => $value ) {
-							$taxonomy = str_replace( 'attribute_', '', $key );
-							if ( taxonomy_exists( $taxonomy ) ) {
-								$taxonomy_obj      = get_taxonomy( $taxonomy );
-								$label             = $taxonomy_obj ? $taxonomy_obj->labels->singular_name : ucfirst( $taxonomy );
-								$term              = get_term_by( 'slug', $value, $taxonomy );
-								$value_name        = $term ? $term->name : $value;
-								$attribute_parts[] = "{$label}: {$value_name}";
-							} else {
-								$label             = ucfirst( str_replace( '_', ' ', $taxonomy ) );
-								$attribute_parts[] = "{$label}: {$value}";
-							}
-						}
-
-						$full_name = $parent_name . ' – ' . implode( ', ', $attribute_parts );
-					} else {
-						$full_name = $product ? $product->get_name() : '';
-					}
-
-					if ( $product ) {
-						$products_data[] = array(
-							'item_id'       => $product_id,
-							'item_name'     => rawurldecode( wp_strip_all_tags( $full_name ) ),
-							'thumbnail'     => wp_get_attachment_url( $product->get_image_id() ),
-							'regular_price' => $product->get_regular_price(),
-							'url'           => get_permalink( $product_id ),
-							'parent_id'     => $parent_id,
-						);
-					}
-				}
-				$data['offers'][ $idx ]['products'] = $products_data;
-			}
-		}
-
-		if ( is_null( $data['campaign_start_date_time'] ) ) {
-			$data['campaign_start_date'] = gmdate( 'Y-m-d', time() );
-			$data['campaign_start_time'] = gmdate( 'H:00', time() );
-		} else {
-			$timestamp                   = strtotime( $data['campaign_start_date_time'] );
-			$data['campaign_start_date'] = gmdate( 'Y-m-d', $timestamp );
-			$data['campaign_start_time'] = gmdate( 'H:i', $timestamp );
-		}
-
-		if ( isset( $data['schedule_end_time_enabled'] ) && 'yes' === $data['schedule_end_time_enabled'] ) {
-			if ( is_null( $data['campaign_end_date_time'] ) ) {
-				$data['campaign_end_date'] = gmdate( 'Y-m-d', time() );
-				$data['campaign_end_time'] = gmdate( 'H:00', time() );
-			} else {
-				$timestamp                 = strtotime( $data['campaign_end_date_time'] );
-				$data['campaign_end_date'] = gmdate( 'Y-m-d', $timestamp );
-				$data['campaign_end_time'] = gmdate( 'H:i', $timestamp );
-			}
-		}
-
-		if ( is_null( $data['builder'] ) ) {
-			unset( $data['builder'] );
-		}
-
-		if ( is_null( $data['builderdata'] ) ) {
-			unset( $data['builderdata'] );
-		}
-
-		if ( empty( $data['campaign_trigger_relation'] ) ) {
-			$data['campaign_trigger_relation'] = 'or';
-		}
-
-		if ( empty( $data['campaign_placement'] ) && 'next_order_coupon' == $data['campaign_type'] ) {
-			$data['campaign_placement']       = 'thankyou_page';
-			$data['campaign_inpage_position'] = 'before_thankyou';
-		}
-
-		if ( empty( $data['campaign_placement'] ) ) {
-			$data['campaign_placement'] = 'multiple';
-		}
-
-		if ( empty( $data['campaign_trigger_type'] ) ) {
-			$data['campaign_trigger_type'] = 'products';
-		}
-		if ( empty( $data['offered_product_click_action'] ) ) {
-			$data['offered_product_click_action'] = 'go_to_product';
-		}
-
-		if ( empty( $data['add_to_cart_animation_trigger_type'] ) ) {
-			$data['add_to_cart_animation_trigger_type'] = 'on_hover';
-		}
-		if ( empty( $data['countdown_start_time_status'] ) ) {
-			$data['countdown_start_time_status'] = 'right_now';
-		}
-
-		if ( isset( $data['campaign_placement'] ) && 'multiple' != $data['campaign_placement'] && empty( $data['placement_settings'] ) ) {
-			if ( 'stock_scarcity' == $data['campaign_type'] ) {
-				$data['placement_settings'] = array(
-					$data['campaign_placement'] => array(
-						'page'                     => $data['campaign_placement'],
-						'status'                   => 'yes',
-						'display_style'            => $data['campaign_display_style'] ?? 'inpage',
-						'builder_view'             => $data['campaign_builder_view'],
-						'inpage_position'          => 'rvex_below_the_product_title',
-						'popup_animation'          => $data['campaign_popup_animation'],
-						'popup_animation_delay'    => $data['campaign_popup_animation_delay'],
-						'floating_position'        => $data['campaign_floating_position'],
-						'floating_animation_delay' => $data['campaign_floating_animation_delay'],
-						'drawer_position'          => 'top-left',
-					),
-				);
-			} elseif ( 'next_order_coupon' == $data['campaign_type'] ) {
-				$data['placement_settings'] = array(
-					$data['campaign_placement'] => array(
-						'page'                     => $data['campaign_placement'],
-						'status'                   => 'yes',
-						'display_style'            => $data['campaign_display_style'] ?? 'inpage',
-						'builder_view'             => $data['campaign_builder_view'],
-						'inpage_position'          => 'before_thankyou',
-						'popup_animation'          => $data['campaign_popup_animation'],
-						'popup_animation_delay'    => $data['campaign_popup_animation_delay'],
-						'floating_position'        => $data['campaign_floating_position'],
-						'floating_animation_delay' => $data['campaign_floating_animation_delay'],
-						'drawer_position'          => 'top-left',
-					),
-				);
-			} else {
-				$data['placement_settings'] = array(
-					$data['campaign_placement'] => array(
-						'page'                     => $data['campaign_placement'],
-						'status'                   => 'yes',
-						'display_style'            => $data['campaign_display_style'] ?? 'inpage',
-						'builder_view'             => $data['campaign_builder_view'],
-						'inpage_position'          => $data['campaign_inpage_position'] ? $data['campaign_inpage_position'] : 'before_add_to_cart_form',
-						'popup_animation'          => $data['campaign_popup_animation'],
-						'popup_animation_delay'    => $data['campaign_popup_animation_delay'],
-						'floating_position'        => $data['campaign_floating_position'],
-						'floating_animation_delay' => $data['campaign_floating_animation_delay'],
-						'drawer_position'          => 'top-left',
-					),
-				);
-			}
-
-			$data['placement_settings']       = $data['placement_settings'];
-			$data['campaign_placement']       = 'multiple';
-			$data['campaign_display_style']   = 'multiple';
-			$data['campaign_inpage_position'] = 'multiple';
-		}
-
-		if ( empty( $data['offered_product_on_cart_action'] ) ) {
-			$data['offered_product_on_cart_action'] = 'do_nothing';
-		}
-		if ( empty( $data['multiple_variation_selection_enabled'] ) ) {
-			$data['multiple_variation_selection_enabled'] = 'no';
-		}
-		if ( empty( $data['active_page'] ) && ! empty( $data['placement_settings'] ) ) {
-			$placement_setting   = (array) $data['placement_settings'];
-			$data['active_page'] = ! empty( $placement_setting ) ? array_keys( $placement_setting )[0] : 'product_page';
-		}
-
-		if ( isset( $data['campaign_type'] ) && 'next_order_coupon' === $data['campaign_type'] ) {
-			if ( isset( $data['revx_next_order_coupon'] ) ) {
-				$coupon_id                                     = $data['revx_next_order_coupon']['choose_next_order_coupon'] ?? '';
-				$coupon_code                                   = wc_get_coupon_code_by_id( $coupon_id );
-				$data['revx_next_order_coupon']['coupon_code'] = $coupon_code ? $coupon_code : '';
-			}
-		}
-
-		return $data;
-	}
-
-
 	/**
 	 * Reveneux Add to cart
-	 * Unified function supporting both old and new versions
 	 *
 	 * @return mixed
 	 */
@@ -726,401 +286,19 @@ class Revenue_Ajax {
 
 		check_ajax_referer( 'revenue-add-to-cart', false );
 
-		$product_id   = isset( $_POST['productId'] ) ? sanitize_text_field( wp_unslash( $_POST['productId'] ) ) : '';
-		$campaign_id  = isset( $_POST['campaignId'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignId'] ) ) : '';
-		$quantity     = isset( $_POST['quantity'] ) ? sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) : '';
-		$index        = isset( $_POST['index'] ) ? sanitize_text_field( wp_unslash( $_POST['index'] ) ) : '';
-		$variation_id = isset( $_POST['variationId'] ) ? sanitize_text_field( wp_unslash( $_POST['variationId'] ) ) : 0;
-		$attributes   = isset( $_POST['selectedAttr'] ) ? revenue()->sanitize_posted_attributes( wp_unslash( $_POST['selectedAttr'] ) ) : array(); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked via check_ajax_referer(), attributes sanitized by custom method.
-
-		$has_free_shipping_enabled = revenue()->get_campaign_meta( $campaign_id, 'free_shipping_enabled', true ) ?? 'no';
-
-		$campaign = (array) revenue()->get_campaign_data( $campaign_id );
-
-		$offers = revenue()->get_campaign_meta( $campaign['id'], 'offers', true );
-
-		$status = false;
-
-		$cart_item_data = array(
-			'rev_is_free_shipping' => $has_free_shipping_enabled,
-			'revx_campaign_id'     => $campaign_id,
-			'revx_campaign_type'   => $campaign['campaign_type'],
-		);
-
-		// The builder posts a `products` array; older ad-hoc callers may not.
-		$is_new_version = isset( $_POST['products'] ) && ! empty( $_POST['products'] ); //phpcs:ignore WordPress.Security.NonceVerification.Missing
-
-		$product_index   = 0;
-		$provider_status = apply_filters(
-			'revenue_campaign_add_to_cart_dispatch',
-			null,
-			$campaign,
-			array(
-				'product_id'                => $product_id,
-				'campaign_id'               => $campaign_id,
-				'quantity'                  => $quantity,
-				'variation_id'              => $variation_id,
-				'attributes'                => $attributes,
-				'offers'                    => $offers,
-				'cart_item_data'            => $cart_item_data,
-				'has_free_shipping_enabled' => $has_free_shipping_enabled,
-			)
-		);
-		if ( null === $provider_status && ! revenue()->is_free_campaign_type( $campaign['campaign_type'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Invalid campaign type.', 'revenue' ) ), 501 );
-		}
-
-		if ( null !== $provider_status ) {
-			$status = $provider_status;
-		} elseif ( 'buy_x_get_y' === $campaign['campaign_type'] ) {
-
-			$bxgy_data         = isset( $_POST['bxgy_data'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['bxgy_data'] ) ) : array();
-			$bxgy_trigger_data = isset( $_POST['bxgy_trigger_data'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['bxgy_trigger_data'] ) ) : array();
-			$bxgy_offer_data   = isset( $_POST['bxgy_offer_data'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['bxgy_offer_data'] ) ) : array();
-
-			$trigger_product_relation = isset( $campaign['campaign_trigger_relation'] ) ? $campaign['campaign_trigger_relation'] : 'or';
-
-			if ( empty( $trigger_product_relation ) ) {
-				$trigger_product_relation = 'or';
-			}
-
-			$is_category = ( 'category' === $campaign['campaign_trigger_type'] ) || ( 'all_products' === $campaign['campaign_trigger_type'] );
-
-			$trigger_items       = revenue()->getTriggerProductsData( $campaign['campaign_trigger_items'], $trigger_product_relation, $product_id, $is_category );
-			$trigger_product_ids = array();
-			$trigger_product_qty = array();
-			foreach ( $trigger_items as $titem ) {
-				$trigger_product_ids[ $titem['item_id'] ] = $bxgy_trigger_data[ $titem['item_id'] ] ?? 1;
-				$trigger_product_qty[ $titem['item_id'] ] = $titem['quantity'];
-			}
-
-			$x_products = array();
-			$y_products = array();
-
-			// New version: Process products array for variable product support.
-			if ( $is_new_version ) {
-				$raw_products = is_array( $_POST['products'] ) ? wp_unslash( $_POST['products'] ) : array(); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked via check_ajax_referer() above; each element sanitized in loop below.
-				$products     = array();
-
-				foreach ( $raw_products as $raw_p_data ) {
-					if ( ! is_array( $raw_p_data ) || ! isset( $raw_p_data['product_id'] ) ) {
-						continue;
-					}
-
-					$products[] = array(
-						'product_id'          => absint( $raw_p_data['product_id'] ),
-						'is_x_product'        => isset( $raw_p_data['is_x_product'] ) ? sanitize_text_field( $raw_p_data['is_x_product'] ) : 'no',
-						'quantity'            => isset( $raw_p_data['quantity'] ) ? absint( $raw_p_data['quantity'] ) : 1,
-						'variation_id'        => isset( $raw_p_data['variation_id'] ) ? absint( $raw_p_data['variation_id'] ) : 0,
-						'selected_attributes' => isset( $raw_p_data['selected_attributes'] ) ? revenue()->sanitize_posted_attributes( $raw_p_data['selected_attributes'] ) : array(),
-					);
-				}
-
-				foreach ( $products as $p_data ) {
-					if ( isset( $trigger_product_ids[ $p_data['product_id'] ] ) && 'yes' == $p_data['is_x_product'] ) {
-						$trigger_product_ids[ $p_data['product_id'] ] = max( $trigger_product_ids[ $p_data['product_id'] ], $p_data['quantity'] );
-						foreach ( $trigger_items as $titem ) {
-							if ( $titem['item_id'] == $p_data['product_id'] ) {
-								$bxgy_trigger_data[ $titem['item_id'] ] = max( $bxgy_trigger_data[ $titem['item_id'] ], $p_data['quantity'] );
-								break;
-							}
-						}
-						$x_products[ $p_data['product_id'] ] = $p_data;
-					} else {
-						$y_products[ $p_data['product_id'] ] = $p_data;
-					}
-				}
-			}
-
-			$parent_keys    = array();
-			$cart_item_data = array_merge(
-				$cart_item_data,
+		$request = Campaign_Cart_Request::from_post();
+		$result  = is_wp_error( $request ) ? $request : Campaign_Add_To_Cart_Service::instance()->add_to_cart( $request );
+		if ( is_wp_error( $result ) ) {
+			$error_data = (array) $result->get_error_data();
+			wp_send_json_error(
 				array(
-					'revx_bxgy_trigger_products' => $bxgy_trigger_data,
-					'revx_bxgy_items'            => array(),
-					'revx_offer_data'            => $offers,
-					'revx_offer_products'        => $bxgy_offer_data,
-					'revx_bxgy_all_triggers_key' => array(),
-					'revx_required_qty'          => 1,
-				)
+					'message' => $result->get_error_message(),
+				),
+				(int) ( $error_data['status'] ?? 400 )
 			);
-
-			// Add Y products data for new version.
-			if ( $is_new_version ) {
-				$cart_item_data['revx_y_products'] = $y_products;
-			}
-
-			$all_passed = true;
-			$i          = 0;
-			foreach ( $trigger_product_ids as $id => $qty ) {
-				++$i;
-				$cart_item_data['revx_required_qty'] = $trigger_product_qty[ $id ];
-
-				// Initialize variation data.
-				$current_variation_id = 0;
-				$current_attributes   = array();
-
-				// New version: Check for variable product support.
-				if ( $is_new_version && isset( $x_products[ $id ] ) ) {
-					$t_product = wc_get_product( $id );
-					if ( $t_product && $t_product->is_type( 'variable' ) ) {
-						$current_variation_id = $x_products[ $id ]['variation_id'];
-						$current_attributes   = isset( $x_products[ $id ]['selected_attributes'] ) ? $x_products[ $id ]['selected_attributes'] : array();
-					}
-				}
-
-				if ( count( $trigger_product_ids ) === $i ) {
-					// Last Product.
-					$cart_item_data['revx_bxgy_last_trigger']     = true;
-					$cart_item_data['revx_bxgy_all_triggers_key'] = $parent_keys;
-
-					$status = WC()->cart->add_to_cart( $id, $qty, $current_variation_id, $current_attributes, $cart_item_data );
-				} else {
-					$status = WC()->cart->add_to_cart( $id, $qty, $current_variation_id, $current_attributes, $cart_item_data );
-				}
-
-				if ( $status ) {
-					$parent_keys[] = $status;
-					do_action( 'revenue_item_added_to_cart', $status, $id, $campaign_id );
-				} else {
-					$all_passed = false;
-				}
-			}
-
-			if ( $all_passed ) {
-				do_action( 'revenue_campaign_buy_x_get_y_after_added_trigger_products', $parent_keys, $cart_item_data, $trigger_product_ids );
-			} else {
-				$status = false;
-			}
-
-			revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-		} elseif ( 'free_shipping_bar' === $campaign['campaign_type'] ) {
-			$cart_item_data['revx_free_shipping_bar_upsell'] = 'yes';
-			$status = WC()->cart->add_to_cart(
-				$product_id,
-				$quantity,
-				$variation_id,
-				$attributes,
-				$cart_item_data
-			);
-
-			revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-
-			if ( $status ) {
-				do_action( 'revenue_item_added_to_cart', $status, $product_id, $campaign_id );
-			}
-		} elseif ( 'normal_discount' === $campaign['campaign_type'] ) {
-			$offer_qty  = '';
-			$flag_check = true;
-
-			if ( is_array( $offers ) ) {
-				foreach ( $offers as $offer_idx => $offer ) {
-
-					$offered_product_ids = $offer['products'];
-					$offer_qty           = $offer['quantity'];
-
-					foreach ( $offered_product_ids as $offer_product_id ) {
-						$offered_product = wc_get_product( $offer_product_id );
-						if ( ! $offered_product ) {
-							continue;
-						}
-						$parent_id = $offered_product->get_parent_id(); // If has parent id, that means it's a variation product.
-
-						if ( $parent_id && $offer_product_id == $variation_id ) {
-							if ( 'yes' === revenue()->get_campaign_meta( $campaign['id'], 'quantity_selector_enabled', true ) ) {
-								$offer_qty = max( $quantity, $offer_qty );
-							}
-
-							$status = WC()->cart->add_to_cart(
-								$product_id,
-								$offer_qty,
-								$variation_id,
-								$attributes,
-								$cart_item_data
-							);
-							revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-
-						} elseif ( $product_id === $offer_product_id && $flag_check ) {
-							if ( 'yes' === revenue()->get_campaign_meta( $campaign['id'], 'quantity_selector_enabled', true ) ) {
-								$offer_qty = max( $quantity, $offer_qty );
-							}
-
-							$status = WC()->cart->add_to_cart(
-								$product_id,
-								$offer_qty,
-								0,
-								array(),
-								$cart_item_data
-							);
-							revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-						}
-
-						++$product_index;
-					}
-				}
-			}
-			if ( $status ) {
-				do_action( 'revenue_item_added_to_cart', $status, $product_id, $campaign_id );
-			}
-		} else {
-			// Handle volume_discount and other campaign types.
-			$offer_qty  = '';
-			$flag_check = true;
-			if ( is_array( $offers ) ) {
-				foreach ( $offers as $offer_idx => $offer ) {
-
-					$offered_product_ids = $offer['products'];
-					$offer_qty           = $offer['quantity'];
-
-					if ( 'volume_discount' === $campaign['campaign_type'] ) {
-						$offered_product_ids   = array();
-						$offered_product_ids[] = $product_id;
-					}
-
-					foreach ( $offered_product_ids as $offer_product_id ) {
-						$offered_product = wc_get_product( $offer_product_id );
-						if ( ! $offered_product ) {
-							continue;
-						}
-
-						if ( 'volume_discount' === $campaign['campaign_type'] ) {
-							$flag_check = (string) $offer_idx === (string) $index;
-						}
-						if ( $product_id === $offer_product_id && $flag_check ) {
-							if ( 'yes' === revenue()->get_campaign_meta( $campaign['id'], 'quantity_selector_enabled', true ) ) {
-								$offer_qty = max( $quantity, $offer_qty );
-							}
-
-							if ( 'volume_discount' === $campaign['campaign_type'] ) {
-								$offer_qty = max( $quantity, $offer_qty );
-							}
-
-							// Old version compatibility: check product index for non-volume discount.
-							if ( ! ( 'volume_discount' === $campaign['campaign_type'] ) && ( $is_new_version || $product_index == $index ) ) {
-								$status = WC()->cart->add_to_cart(
-									$product_id,
-									$offer_qty,
-									0,
-									array(),
-									$cart_item_data
-								);
-								revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-							}
-						}
-						++$product_index;
-					}
-				}
-			}
-
-			// Handle volume discount specifically.
-			if ( 'volume_discount' === $campaign['campaign_type'] ) {
-				// Add offer index to cart item data if provided.
-				if ( isset( $_POST['offerIndex'] ) ) {
-					$cart_item_data['revx_offer_index'] = absint( $_POST['offerIndex'] );
-				}
-
-				// Check if multiple variation.
-				if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) && ! empty( $_POST['products'] ) ) {
-					$cart_item_data['revx_multiple_variation'] = 'yes';
-
-					$products = isset( $_POST['products'] ) && is_array( $_POST['products'] ) ? wp_unslash( $_POST['products'] ) : array(); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked via check_ajax_referer() above; each element sanitized in loop below.
-					foreach ( $products as $p_data ) {
-						$pid    = isset( $p_data['product_id'] ) ? sanitize_text_field( $p_data['product_id'] ) : 0;
-						$qty    = isset( $p_data['quantity'] ) ? absint( $p_data['quantity'] ) : $quantity;
-						$var_id = isset( $p_data['variation_id'] ) ? absint( $p_data['variation_id'] ) : 0;
-						$attrs  = isset( $p_data['selected_attributes'] ) ? revenue()->sanitize_posted_attributes( $p_data['selected_attributes'] ) : array();
-
-						$status = WC()->cart->add_to_cart(
-							$pid,
-							$qty,
-							$var_id,
-							$attrs,
-							$cart_item_data
-						);
-					}
-				} else {
-					// Use single product data.
-					$status = WC()->cart->add_to_cart(
-						$product_id,
-						$quantity,
-						$variation_id,
-						$attributes,
-						$cart_item_data
-					);
-				}
-				revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-			}
-
-			if ( $status ) {
-				do_action( 'revenue_item_added_to_cart', $status, $product_id, $campaign_id );
-			}
 		}
 
-		$on_cart_action = revenue()->get_campaign_meta( $campaign['id'], 'offered_product_on_cart_action', true );
-
-		$campaign_source_page = isset( $_POST['campaignSourcePage'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignSourcePage'] ) ) : '';
-
-		$response_data = array(
-			'add_to_cart'    => $status,
-			'on_cart_action' => $on_cart_action,
-		);
-		switch ( $campaign_source_page ) {
-			case 'cart_page':
-				$response_data['is_reload'] = true;
-				break;
-			case 'checkout_page':
-				$response_data['is_reload'] = true;
-				break;
-
-			default:
-				// code...
-				break;
-		}
-
-		WC()->cart->calculate_totals();
-
-		$cart_total    = 0;
-		$cart_subtotal = 0;
-
-		if ( wc_prices_include_tax() ) {
-			$cart_total = WC()->cart->get_cart_contents_total() + WC()->cart->get_cart_contents_tax();
-		} else {
-			$cart_total = WC()->cart->get_cart_contents_total();
-		}
-
-		$shipping_total = 0;
-
-		if ( WC()->cart->display_prices_including_tax() ) {
-			$shipping_total = WC()->cart->shipping_total + WC()->cart->shipping_tax_total;
-		} else {
-			$shipping_total = WC()->cart->shipping_total;
-		}
-
-		$cart_total += $shipping_total;
-
-		if ( WC()->cart->display_prices_including_tax() ) {
-			$cart_subtotal = WC()->cart->get_subtotal() + WC()->cart->get_subtotal_tax();
-
-		} else {
-			$cart_subtotal = WC()->cart->get_subtotal();
-		}
-
-		ob_start();
-
-		woocommerce_mini_cart();
-
-		$mini_cart = ob_get_clean();
-
-		$data = array(
-			'fragments' => apply_filters(
-				'woocommerce_add_to_cart_fragments', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
-				array(
-					'div.widget_shopping_cart_content' => '<div class="widget_shopping_cart_content">' . $mini_cart . '</div>',
-				)
-			),
-			'cart_hash' => WC()->cart->get_cart_hash(),
-		);
-		wp_send_json_success( array_merge( $response_data, $data ) );
+		wp_send_json_success( $result );
 	}
 
 	/**
@@ -1132,343 +310,42 @@ class Revenue_Ajax {
 
 		check_ajax_referer( 'revenue-add-to-cart', false );
 
-		$campaign_id = isset( $_POST['campaignId'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignId'] ) ) : '';
-		$quantity    = isset( $_POST['quantity'] ) ? sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) : '';
-
-		$bundle_product_id = get_option( 'revenue_bundle_parent_product_id', false );
-
-		if ( ! $bundle_product_id ) {
-			wp_send_json_error();
-		}
-
-		$campaign                  = (array) revenue()->get_campaign_data( $campaign_id );
-		$has_free_shipping_enabled = revenue()->get_campaign_meta( $campaign_id, 'free_shipping_enabled', true ) ?? 'no';
-
-		$offers         = revenue()->get_campaign_meta( $campaign['id'], 'offers', true );
-		$is_qty_enabled = revenue()->get_campaign_meta( $campaign['id'], 'quantity_selector_enabled', true );
-
-		if ( 'yes' !== $is_qty_enabled ) {
-			$quantity = 1;
-		}
-
-		// Detect version: new version has 'products' data, old version doesn't
-		$is_new_version = isset( $_POST['products'] ) && ! empty( $_POST['products'] );
-		$products       = $is_new_version ? wp_unslash( $_POST['products'] ) : array(); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; processed/sanitized per-element below.
-
-		$tip                  = false;
-		$trigger_product_data = array();
-
-		// Process products data for new version
-		if ( $is_new_version ) {
-			foreach ( $products as $_pd ) {
-				if ( isset( $_pd['is_trigger'] ) && 'yes' === $_pd['is_trigger'] ) {
-					$tip                                        = $_pd['product_id'];
-					$trigger_product_data[ $_pd['product_id'] ] = $_pd;
-				}
-			}
-		}
-
-		$bundle_id = $campaign['id'] . '_' . wp_rand( 1, 9999999 );
-
-		// Base bundle data (common for both versions)
-		$bundle_data = array(
-			'revx_campaign_id'     => $campaign_id,
-			'revx_bundle_id'       => $bundle_id,
-			'revx_bundle_data'     => $offers,
-			'revx_bundle_type'     => 'trigger',
-			'revx_bundled_items'   => array(),
-			'revx_campaign_type'   => $campaign['campaign_type'],
-			'rev_is_free_shipping' => $has_free_shipping_enabled,
-		);
-
-		// Add new version specific data if available
-		if ( $is_new_version ) {
-			$bundle_data['revx_bundle_products']             = $products; // For new version 2.0
-			$bundle_data['revx_bundle_trigger_product_data'] = $trigger_product_data;
-		}
-
-		// Handle trigger products for both versions
-		if ( 'yes' === $campaign['bundle_with_trigger_products_enabled'] ) {
-			$trigger_product_id = '';
-
-			if ( $is_new_version ) {
-				// New version: use trigger product from products array
-				$trigger_product_id = $tip;
-			} else {
-				// Old version: use trigger_product_id from POST
-				$trigger_product_id = isset( $_POST['trigger_product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_product_id'] ) ) : '';
-			}
-
-			if ( $trigger_product_id ) {
-				$trigger_product = wc_get_product( $trigger_product_id );
-
-				// For old version, check if product is simple type; for new version, just check if product exists
-				$is_valid_trigger = $is_new_version ?
-					( $trigger_product && $trigger_product->exists() ) :
-					( $trigger_product && $trigger_product->is_type( 'simple' ) );
-
-				if ( $is_valid_trigger ) {
-					$bundle_data['revx_bundle_with_trigger'] = 'yes';
-					$bundle_data['revx_trigger_product_id']  = $trigger_product_id;
-					$bundle_data['revx_min_qty']             = 1;
-				}
-			}
-		}
-
-		$status = WC()->cart->add_to_cart( $bundle_product_id, $quantity, 0, array(), $bundle_data );
-
-		if ( $status ) {
-			revenue()->increment_campaign_add_to_cart_count( $campaign_id );
-		}
-
-		$on_cart_action = revenue()->get_campaign_meta( $campaign['id'], 'offered_product_on_cart_action', true );
-
-		$campaign_source_page = isset( $_POST['campaignSourcePage'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignSourcePage'] ) ) : '';
-
-		$response_data = array(
-			'add_to_cart'    => $status,
-			'on_cart_action' => $on_cart_action,
-		);
-		switch ( $campaign_source_page ) {
-			case 'cart_page':
-				$response_data['is_reload'] = true;
-				break;
-			case 'checkout_page':
-				$response_data['is_reload'] = true;
-				break;
-
-			default:
-				// code...
-				break;
-		}
-		WC()->cart->calculate_totals();
-
-		ob_start();
-
-		woocommerce_mini_cart();
-
-		$mini_cart = ob_get_clean();
-
-		$data = array(
-			'fragments' => apply_filters(
-				'woocommerce_add_to_cart_fragments', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
+		$request = Campaign_Cart_Request::from_post( true );
+		$result  = is_wp_error( $request ) ? $request : Campaign_Add_To_Cart_Service::instance()->add_bundle_to_cart( $request );
+		if ( is_wp_error( $result ) ) {
+			$error_data = (array) $result->get_error_data();
+			wp_send_json_error(
 				array(
-					'div.widget_shopping_cart_content' => '<div class="widget_shopping_cart_content">' . $mini_cart . '</div>',
-				)
-			),
-			'cart_hash' => WC()->cart->get_cart_hash(),
-		);
-		wp_send_json_success( array_merge( $response_data, $data ) );
+					'message' => $result->get_error_message(),
+				),
+				(int) ( $error_data['status'] ?? 400 )
+			);
+		}
+
+		wp_send_json_success( $result );
 	}
 
 
-	/**
-	 * Close popup
-	 *
-	 * @return mixed
-	 */
+
+	/** Record a V2 popup or floating campaign rejection. */
 	public function close_popup() {
 		check_ajax_referer( 'revenue-add-to-cart', false );
 
-		$campaign_id = isset( $_POST['campaignId'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignId'] ) ) : '';
+		$campaign_id = isset( $_POST['campaignId'] ) ? absint( $_POST['campaignId'] ) : 0;
+		if ( ! $campaign_id || ! \Revenue\Includes\Legacy_V2\Legacy_V2_Router::is_legacy_campaign_id( $campaign_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid legacy campaign.', 'revenue' ) ), 400 );
+		}
+
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->session ) {
+			wp_send_json_error( array( 'message' => __( 'WooCommerce session is unavailable.', 'revenue' ) ), 400 );
+		}
 
 		$cart_data = WC()->session->get( 'revenue_cart_data' );
-
 		if ( ! ( is_array( $cart_data ) && isset( $cart_data[ $campaign_id ] ) ) ) {
-			revenue()->increment_campaign_rejection_count( $campaign_id );
+			\Revenue\Includes\Revenue_Analytics::instance()->update_campaign_stat( $campaign_id, 'rejection_count' );
+			WC()->session->set( 'revx_should_check_order_for_campaign', true );
 		}
 
 		wp_send_json_success( array( 'rejection_updated' => true ) );
-	}
-
-	/**
-	 * Count impression.
-	 *
-	 * @return mixed
-	 */
-	public function count_impression() {
-		check_ajax_referer( 'revenue-add-to-cart', false );
-
-		$campaign_id = isset( $_POST['campaignId'] ) ? sanitize_text_field( wp_unslash( $_POST['campaignId'] ) ) : '';
-
-		revenue()->update_campaign_impression( $campaign_id );
-
-		wp_send_json_success( array( 'impression_count_updated' => true ) );
-	}
-
-
-	/**
-	 * Activate WC
-	 *
-	 * @return mixed
-	 */
-	public function activate_woocommerce() {
-
-		$nonce = '';
-		if ( isset( $_POST['security'] ) ) {
-			$nonce = sanitize_key( $_POST['security'] );
-		}
-		if ( ! wp_verify_nonce( $nonce, 'revenue-dashboard' ) ) {
-			die();
-		}
-		if ( ! current_user_can( 'activate_plugins' ) ) {
-			wp_send_json_error( __( 'You do not have sufficient permissions to activate plugins.', 'revenue' ) );
-		}
-		$result = activate_plugin( 'woocommerce/woocommerce.php' );
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( $result->get_error_message() );
-		}
-		wp_send_json_success();
-	}
-
-
-	/**
-	 * Install WC
-	 *
-	 * @return mixed
-	 */
-	public function install_woocommerce() {
-
-		$nonce = '';
-		if ( isset( $_POST['security'] ) ) {
-			$nonce = sanitize_key( $_POST['security'] );
-		}
-		if ( ! wp_verify_nonce( $nonce, 'revenue-dashboard' ) ) {
-			die();
-		}
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( __( 'You do not have sufficient permissions to install plugins.', 'revenue' ) );
-		}
-
-		if ( ! class_exists( 'WP_Upgrader' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		}
-		if ( ! function_exists( 'plugins_api' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-		}
-		$plugin_slug = 'woocommerce';
-		$api         = plugins_api(
-			'plugin_information',
-			array(
-				'slug'   => $plugin_slug,
-				'fields' => array(
-					'sections' => false,
-				),
-			)
-		);
-
-		if ( is_wp_error( $api ) ) {
-			wp_send_json_error( $api->get_error_message() );
-		}
-		$skin     = new \WP_Ajax_Upgrader_Skin();
-		$upgrader = new \Plugin_Upgrader( $skin );
-		$result   = $upgrader->install( $api->download_link );
-
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( $result->get_error_message() );
-		}
-		if ( ! $result ) {
-			wp_send_json_error( __( 'Plugin installation failed.', 'revenue' ) );
-		}
-		wp_send_json_success();
-	}
-
-
-
-
-
-
-
-	public function get_offer_items() {
-		$this->verify_dashboard_capability();
-		check_ajax_referer( 'revenue-dashboard', 'security' );
-
-		$type = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : '';
-
-		$data = array();
-
-		if ( 'products' == $type ) {
-
-			$args = array(
-				'limit'   => 5, // Limit to 5 products.
-				'orderby' => 'date', // Order by date.
-				'order'   => 'ASC', // Ascending order.
-			);
-
-			$products = wc_get_products( $args );
-
-			$source = isset( $_GET['source'] ) ? sanitize_text_field( wp_unslash( $_GET['source'] ) ) : '';
-
-			$campaign_type = isset( $_GET['campaign_type'] ) ? sanitize_text_field( wp_unslash( $_GET['campaign_type'] ) ) : '';
-			foreach ( $products as $product ) {
-				if ( $product ) {
-
-					$children     = $product->get_children();
-					$child_data   = array();
-					$product_link = get_permalink( $product );
-					if ( is_array( $children ) ) {
-						foreach ( $children as $child_id ) {
-							$child        = wc_get_product( $child_id );
-							$child_data[] = array(
-								'item_id'        => $child_id,
-								'item_name'      => rawurldecode( wp_strip_all_tags( $child->get_name() ) ),
-								'thumbnail'      => wp_get_attachment_url( $child->get_image_id() ),
-								'regular_price'  => $child->get_regular_price(),
-								'parent_id'      => $product->get_id(),
-								'url'            => $product_link,
-								'show_attribute' => 'variable' === $product->get_type(),
-							);
-						}
-					}
-
-					if ( 'trigger' === $source && ! self::trigger_search_skips_parent( $campaign_type ) ) {
-						$data[] = array(
-							'item_id'        => $product->get_id(),
-							'url'            => get_permalink( $product ),
-							'item_name'      => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-							'thumbnail'      => wp_get_attachment_url( $product->get_image_id() ),
-							'regular_price'  => $product->get_regular_price(),
-							'children'       => array(),
-							'show_attribute' => 'variable' === $product->get_type(),
-						);
-					} elseif ( ! empty( $child_data ) ) {
-							$data = array_merge( $data, $child_data );
-					} else {
-
-						$data[] = array(
-							'item_id'        => $product->get_id(),
-							'url'            => get_permalink( $product ),
-							'item_name'      => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-							'thumbnail'      => wp_get_attachment_url( $product->get_image_id() ),
-							'regular_price'  => $product->get_regular_price(),
-							'children'       => array(),
-							'show_attribute' => 'variable' === $product->get_type(),
-						);
-					}
-				}
-			}
-		} elseif ( 'category' === $type ) {
-			$category_args = array(
-				'taxonomy' => 'product_cat', // Taxonomy for WooCommerce product categories.
-				'number'   => 5, // Limit to 5 categories.
-				'orderby'  => 'name', // Order by name.
-				'order'    => 'ASC', // Ascending order.
-			);
-
-			$categories = get_terms( $category_args );
-
-			foreach ( $categories as $category ) {
-				if ( ! is_wp_error( $category ) ) {
-					$data[] = array(
-						'item_id'   => $category->term_id,
-						'item_name' => $category->name,
-						'url'       => get_term_link( $category ), // Get the category link.
-						'thumbnail' => get_term_meta( $category->term_id, 'thumbnail_id', true ) ? wp_get_attachment_url( get_term_meta( $category->term_id, 'thumbnail_id', true ) ) : wc_placeholder_img_src(), // Get category thumbnail.
-					);
-				}
-			}
-		}
-
-		wp_send_json_success( $data );
 	}
 }

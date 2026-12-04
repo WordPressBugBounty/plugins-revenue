@@ -1,13 +1,19 @@
-<?php //phpcs:ignore Generic.Files.LineEndings.InvalidEOLChar
+<?php
 /**
  * Revenue Analytics
  *
  * @package Revenue
  */
 
-namespace Revenue;
+namespace Revenue\Includes;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Revenue\Includes\Traits\SingletonTrait;
+use Revenue\Includes\Services\Analytics_Cron_Service;
+
 
 /**
  * Revenue Analytics
@@ -24,57 +30,59 @@ class Revenue_Analytics {
 	 */
 	public function init() {
 		add_action( 'template_redirect', array( $this, 'track_checkout_page_view' ) );
-		add_action( 'revenue_campaign_order_created', array( $this, 'track_order_create' ), 10, 2 );
+		add_action( 'template_redirect', array( $this, 'clear_retired_analytics_cookies' ) );
+		add_action( 'admin_init', array( $this, 'suggest_privacy_policy_text' ) );
+	}
+
+	/** Remove old checkout measurement cookies using the path that created them. */
+	public function clear_retired_analytics_cookies(): void {
+		if ( headers_sent() ) {
+			return;
+		}
+		foreach ( array( 'revenue_cart_hash', 'revenue_cart_stats' ) as $cookie ) {
+			if ( isset( $_COOKIE[ $cookie ] ) ) {
+				setcookie( $cookie, '', time() - HOUR_IN_SECONDS, '/' );
+			}
+		}
+	}
+
+	/** Explain local data processing to site privacy policy authors. */
+	public function suggest_privacy_policy_text(): void {
+		wp_add_privacy_policy_content(
+			'WowRevenue',
+			wpautop( esc_html__( 'WowRevenue records campaign views, cart activity and checkout visits as aggregate counts on this site. It uses the WooCommerce session to avoid counting repeat checkout visits for the same cart during a shopping session. Campaign sales reports use WooCommerce order data. WowRevenue does not send these measurements to an external service.', 'revenue' ) )
+		);
 	}
 
 	/**
 	 * Track checkout page view and update campaign checkout counts.
 	 */
 	public function track_checkout_page_view() {
-		if ( ( is_checkout() && ! is_order_received_page() ) || \WC_Blocks_Utils::has_block_in_page( get_the_ID(), 'woocommerce/checkout' ) ) {
-			$cart_hash = isset( $_COOKIE['woocommerce_cart_hash'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['woocommerce_cart_hash'] ) ) : '';
-			$revx_hash = isset( $_COOKIE['revenue_cart_hash'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['revenue_cart_hash'] ) ) : '';
+		if ( is_order_received_page()
+			|| ( ! is_checkout() && ! has_block( 'woocommerce/checkout' ) )
+			|| ! WC()->cart || ! WC()->session || WC()->cart->is_empty() ) {
+			return;
+		}
 
-			if ( $cart_hash !== $revx_hash ) {
-				// Update campaign checkout counts.
-				$data                = array();
-				$unique_campaign_ids = array();
+		$cart_hash = WC()->cart->get_cart_hash();
+		if ( WC()->session->get( 'revenue_measured_checkout_cart' ) === $cart_hash ) {
+			return;
+		}
 
-				foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
-					if ( isset( $cart_item['revx_campaign_id'], $cart_item['revx_campaign_type'] ) ) {
-						$item_id               = $cart_item['variation_id'] ? $cart_item['variation_id'] : $cart_item['product_id'];
-						$unique_campaign_ids[] = $cart_item['revx_campaign_id'];
-						$data[]                = "{$cart_item['revx_campaign_id']}:{$item_id}";
-					}
-				}
-
-				$unique_campaign_ids = array_unique( $unique_campaign_ids );
-
-				foreach ( $unique_campaign_ids as $key => $value ) {
-					$this->increment_campaign_checkout_count( $value );
-				}
-
-				// Update cookies.
-				if ( ! headers_sent() ) {
-					setcookie( 'revenue_cart_hash', $cart_hash, time() + ( 86400 * 30 ), '/' );
-					setcookie( 'revenue_cart_stats', implode( ',', $data ), time() + ( 86400 * 30 ), '/' );
-				}
+		$campaign_ids = array();
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			if ( isset( $cart_item['revx_campaign_id'], $cart_item['revx_campaign_type'] ) ) {
+				$campaign_ids[ $cart_item['revx_campaign_id'] ] = true;
 			}
 		}
-	}
-
-	/**
-	 * Track order creation and update campaign order counts.
-	 *
-	 * @param array     $stats Array containing campaign_id and item_id for each stat.
-	 * @param \WC_Order $order The WooCommerce order object.
-	 */
-	public function track_order_create( $stats, $order ) {
-		foreach ( $stats as $data ) {
-			if ( isset( $data['campaign_id'], $data['item_id'] ) ) {
-				$this->increment_campaign_order_count( $data['campaign_id'], $data['item_id'] );
-			}
+		if ( ! $campaign_ids ) {
+			return;
 		}
+
+		foreach ( array_keys( $campaign_ids ) as $campaign_id ) {
+			$this->increment_campaign_checkout_count( $campaign_id );
+		}
+		WC()->session->set( 'revenue_measured_checkout_cart', $cart_hash );
 	}
 
 	/**
@@ -88,26 +96,14 @@ class Revenue_Analytics {
 	}
 
 	/**
-	 * Increment the order count for a campaign and item.
-	 *
-	 * @param int $campaign_id Campaign ID.
-	 * @param int $item_id Item ID.
-	 */
-	public function increment_campaign_order_count( $campaign_id, $item_id = false ) {
-		$this->update_campaign_stat( $campaign_id, 'order_count' );
-	}
-
-	/**
 	 * Update a specific campaign statistic for a campaign on the current date.
 	 *
 	 * @param int         $campaign_id Campaign ID.
-	 * @param string      $stat_type Statistic type (e.g., order_count, checkout_count).
+	 * @param string      $stat_type Statistic type (e.g., add_to_cart_count, checkout_count).
 	 * @param int|null    $count Optional. Count to update (default is increment by 1).
 	 * @param string|null $date Optional. Date to update (default is current date).
 	 */
 	public function update_campaign_stat( $campaign_id, $stat_type, $count = null, $date = null ) {
-		global $wpdb;
-
 		if ( is_null( $date ) ) {
 			$date = current_time( 'Y-m-d' );
 		}
@@ -115,59 +111,23 @@ class Revenue_Analytics {
 		$allowed_columns = array(
 			'add_to_cart_count',
 			'checkout_count',
-			'order_count',
 			'impression_count',
 			'rejection_count',
 		);
 
-		if ( ! in_array( $stat_type, $allowed_columns, true ) ) {
+		$campaign_id = (int) $campaign_id;
+		if ( $campaign_id < 1 || ! in_array( $stat_type, $allowed_columns, true ) ) {
 			return;
 		}
-		$stat_type = esc_sql( $stat_type );
 
-		$cache_key   = "revenue_campaign_stat_{$campaign_id}_{$date}";
-		$cached_stat = wp_cache_get( $cache_key, 'revenue_campaign_analytics' );
+		$increment = is_null( $count ) ? 1 : (int) $count;
 
-		if ( ! $cached_stat ) {
-			$existing_record = $wpdb->get_row( //phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-				$wpdb->prepare(
-					"SELECT id, `$stat_type` FROM `{$wpdb->prefix}revenue_campaign_analytics` WHERE campaign_id = %d AND date = %s", //phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					$campaign_id,
-					$date
-				),
-				ARRAY_A
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-			wp_cache_set( $cache_key, $existing_record, 'revenue_campaign_analytics' );
-		} else {
-			$existing_record = $cached_stat;
+		if ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache()
+			&& Analytics_Cron_Service::buffer_campaign_stat( $campaign_id, $date, $stat_type, $increment ) ) {
+			return;
 		}
 
-		if ( $existing_record ) {
-			$new_count = isset( $existing_record[ $stat_type ] ) ? $existing_record[ $stat_type ] + ( is_null( $count ) ? 1 : $count ) : $count;
-
-			$wpdb->update( //phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-				"{$wpdb->prefix}revenue_campaign_analytics",
-				array( $stat_type => $new_count ),
-				array( 'id' => $existing_record['id'] ),
-				array( '%d' ),
-				array( '%d' )
-			);
-		} else {
-			$new_count = is_null( $count ) ? 1 : $count;
-
-			$wpdb->insert( //phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-				"{$wpdb->prefix}revenue_campaign_analytics",
-				array(
-					'campaign_id' => $campaign_id,
-					'date'        => $date,
-					$stat_type    => $new_count,
-				),
-				array( '%d', '%s', '%d' )
-			);
-		}
-
-		wp_cache_delete( $cache_key, 'revenue_campaign_analytics' );
+		// Use the atomic upsert when the persistent cache is unavailable or busy.
+		\Revenue\Includes\DB\Analytics_DB::instance()->upsert_campaign_stat( $campaign_id, $date, $stat_type, $increment );
 	}
 }
