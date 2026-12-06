@@ -1,3 +1,8 @@
+= 3.2.0 – 6 December 2026 =
+* New: AI assistant tools (MCP). Create, edit and review campaigns, check campaign performance and change settings from ChatGPT, Claude, Gemini, Claude Code, Cursor, VS Code and other MCP clients. The tools are off by default, only administrators can use them, access can be read only, read and write, or full, and every change is recorded in an activity log. Requires WordPress 6.9 or later and the MCP Adapter plugin.
+* Improvement: The Upgrade Pro button in the header shows an animated crown instead of a lock.
+* Fix: Legacy Buy X Get Y, Normal Discount and Volume Discount cart rows show the offer price on themes that display the cart without recalculating totals.
+
 = 3.1.4 – 29 November 2026 =
 * Security: Prepare WooCommerce's excluded order statuses in analytics and campaign sorting, simplify the campaign counts query, and prepare schema migration clauses before combining them.
 * Improvement: Frequently Bought Together has no limit on suggested products. The builder now recommends up to 5 products instead.

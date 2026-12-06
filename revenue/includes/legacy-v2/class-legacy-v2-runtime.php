@@ -39,6 +39,7 @@ class Legacy_V2_Runtime {
 		if ( class_exists( '\\Revenue\\Revenue_Normal_Discount' ) ) {
 			add_action( 'revenue_legacy_campaign_normal_discount_before_calculate_cart_totals', array( \Revenue\Revenue_Normal_Discount::instance(), 'set_price_on_cart' ), 10, 2 );
 			add_filter( 'revenue_legacy_campaign_normal_discount_cart_item_price', array( \Revenue\Revenue_Normal_Discount::instance(), 'cart_item_price' ), 9999, 2 );
+			add_filter( 'revenue_legacy_campaign_normal_discount_cart_item_subtotal', array( \Revenue\Revenue_Normal_Discount::instance(), 'cart_item_subtotal' ), 10, 2 );
 		}
 		if ( class_exists( '\\Revenue\\Revenue_Bundle_Discount' ) ) {
 			$bundle_handler = \Revenue\Revenue_Bundle_Discount::instance();
@@ -61,6 +62,7 @@ class Legacy_V2_Runtime {
 		if ( class_exists( '\\Revenue\\Revenue_Volume_Discount' ) ) {
 			add_action( 'revenue_legacy_campaign_volume_discount_before_calculate_cart_totals', array( \Revenue\Revenue_Volume_Discount::instance(), 'set_price_on_cart' ), 10, 2 );
 			add_filter( 'revenue_legacy_campaign_volume_discount_cart_item_price', array( \Revenue\Revenue_Volume_Discount::instance(), 'cart_item_price' ), 9999, 2 );
+			add_filter( 'revenue_legacy_campaign_volume_discount_cart_item_subtotal', array( \Revenue\Revenue_Volume_Discount::instance(), 'cart_item_subtotal' ), 10, 2 );
 		}
 		if ( class_exists( '\\Revenue\\Revenue_Buy_X_Get_Y' ) ) {
 			$bxgy_handler = \Revenue\Revenue_Buy_X_Get_Y::instance();
@@ -68,6 +70,7 @@ class Legacy_V2_Runtime {
 			add_action( 'revenue_legacy_campaign_buy_x_get_y_added_to_cart', array( $bxgy_handler, 'after_trigger_product_added_to_cart' ), 10, 4 );
 			add_action( 'revenue_legacy_campaign_buy_x_get_y_remove_cart_item', array( $bxgy_handler, 'remove_cart_item' ), 10, 3 );
 			add_filter( 'revenue_legacy_campaign_buy_x_get_y_cart_item_price', array( $bxgy_handler, 'cart_item_price' ), 9999, 2 );
+			add_filter( 'revenue_legacy_campaign_buy_x_get_y_cart_item_subtotal', array( $bxgy_handler, 'cart_item_subtotal' ), 10, 2 );
 			add_filter( 'revenue_legacy_campaign_buy_x_get_y_cart_item_quantity', array( $bxgy_handler, 'set_cart_item_quantity' ), 10, 2 );
 			add_filter( 'revenue_legacy_campaign_buy_x_get_y_store_api_product_quantity_minimum', array( $bxgy_handler, 'set_cart_item_quantity' ), 10, 2 );
 			add_filter( 'revenue_legacy_campaign_buy_x_get_y_store_api_product_quantity_maximum', array( $bxgy_handler, 'set_cart_item_quantity' ), 10, 2 );

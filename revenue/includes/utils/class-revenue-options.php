@@ -135,6 +135,10 @@ class Revenue_Options {
 			}
 			$submenu[ $slug ][] = array( __( 'Legacy Campaigns', 'revenue' ), $capability, 'admin.php?page=' . $slug . '#/legacy_campaigns' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- order only our plugin submenu entries; no core ordering API exists.
 
+			if ( current_user_can( \Revenue\Includes\MCP\Access::CAPABILITY ) ) {
+				$submenu[ $slug ][] = array( __( 'Mcp Tools', 'revenue' ), \Revenue\Includes\MCP\Access::CAPABILITY, 'admin.php?page=' . $slug . '#/mcp' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- add our own hash-route submenu entry; WordPress has no hash-route registration API.
+			}
+
 			$submenu[ $slug ] = apply_filters( 'revenue_submenu_slugs', $submenu[ $slug ], $slug ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- order only our plugin submenu entries; no core ordering API exists.
 
 			add_action( $dashboard_hook, array( $this, 'dashboard_scripts' ) );
@@ -209,6 +213,12 @@ class Revenue_Options {
 		$user_info = get_userdata( get_current_user_id() );
 
 		$localize_data = array(
+			'mcp'                              => array(
+				'canManage' => current_user_can( \Revenue\Includes\MCP\Access::CAPABILITY ),
+				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'nonce'     => current_user_can( \Revenue\Includes\MCP\Access::CAPABILITY ) ? wp_create_nonce( 'revenue_mcp_screen' ) : '',
+				'feedback'  => \Revenue\Includes\MCP\Admin_Page::feedback(),
+			),
 			'url'                              => REVENUE_URL,
 			'version'                          => REVENUE_VER,
 			// Used by useAdminMenuSync to find our own sidebar node (`toplevel_page_{slug}`).

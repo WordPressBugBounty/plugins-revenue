@@ -25,7 +25,7 @@ class Order_Access {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Bearer key and order access are validated before items are read.
 		if ( ! $order_id && $legacy_query && isset( $_GET['order'] ) && is_scalar( $_GET['order'] ) ) {
-			$order_id = absint( $_GET['order'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$order_id = absint( $_GET['order'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Bearer key and order access are validated before items are read.
 		}
 		return absint( apply_filters( 'woocommerce_thankyou_order_id', $order_id ) );
 	}

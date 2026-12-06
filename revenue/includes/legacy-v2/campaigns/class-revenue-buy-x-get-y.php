@@ -60,6 +60,7 @@ class Revenue_Buy_X_Get_Y {
 		add_action( "revenue_legacy_campaign_{$this->campaign_type}_remove_cart_item", array( $this, 'remove_cart_item' ), 10, 3 );
 
 		add_filter( "revenue_legacy_campaign_{$this->campaign_type}_cart_item_price", array( $this, 'cart_item_price' ), 9999, 2 );
+		add_filter( "revenue_legacy_campaign_{$this->campaign_type}_cart_item_subtotal", array( $this, 'cart_item_subtotal' ), 10, 2 );
 		add_filter( "revenue_legacy_campaign_{$this->campaign_type}_cart_item_quantity", array( $this, 'set_cart_item_quantity' ), 10, 2 );
 		add_filter( "revenue_legacy_campaign_{$this->campaign_type}_store_api_product_quantity_minimum", array( $this, 'set_cart_item_quantity' ), 10, 2 );
 		add_filter( "revenue_legacy_campaign_{$this->campaign_type}_store_api_product_quantity_maximum", array( $this, 'set_cart_item_quantity' ), 10, 2 );
@@ -375,6 +376,33 @@ class Revenue_Buy_X_Get_Y {
 
 		return $subtotal;
 	}
+
+	/**
+	 * Cart Item Subtotal
+	 *
+	 * WooCommerce builds the row subtotal from the product's price, which set_price_on_cart()
+	 * only sets while totals are calculated. Cart templates that render without recalculating
+	 * (XStore's Elementor cart widget) would otherwise show a reward item at full price while
+	 * the cart totals already include the offer.
+	 *
+	 * @param string $subtotal Subtotal.
+	 * @param array  $cart_item Cart Item.
+	 * @return string
+	 */
+	public function cart_item_subtotal( $subtotal, $cart_item ) {
+
+		// Only reward items carry an offer price; trigger items keep WooCommerce's subtotal.
+		if ( ! isset( $cart_item['revx_bxgy_by'], $cart_item['data'], $cart_item['quantity'] ) || ! $cart_item['data'] instanceof \WC_Product || ! WC()->cart ) {
+			return $subtotal;
+		}
+
+		// Price a copy so rendering the row does not change the cart's product.
+		$product = clone $cart_item['data'];
+		$product->set_price( $this->get_y_item_price( $cart_item ) );
+
+		return WC()->cart->get_product_subtotal( $product, $cart_item['quantity'] );
+	}
+
 	/**
 	 * Get Y Item Price
 	 *

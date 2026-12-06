@@ -32,11 +32,30 @@ function revenue_should_cleanup_on_uninstall() {
 }
 
 /**
+ * Remove the AI tools access level, activity and app connections.
+ *
+ * Runs whatever the cleanup setting says: a later reinstall must start with
+ * the tools off and no app still holding a token.
+ *
+ * @return void
+ */
+function revenue_remove_ai_tools_data() {
+	delete_option( 'revenue_mcp_settings' );
+	delete_option( 'revenue_mcp_activity' );
+	delete_option( 'revenue_mcp_oauth_clients' );
+	delete_option( 'revenue_mcp_oauth_grants' );
+	// Reject pending authorization codes even when transients live in an external object cache.
+	delete_option( 'revenue_mcp_oauth_code_generation' );
+}
+
+/**
  * Cleanup plugin data for the current blog.
  *
  * @return bool True if cleanup ran.
  */
 function revenue_cleanup_current_blog() {
+	revenue_remove_ai_tools_data();
+
 	if ( ! revenue_should_cleanup_on_uninstall() ) {
 		return false;
 	}
@@ -123,8 +142,9 @@ function revenue_run_uninstall() {
 					restore_current_blog();
 				}
 			}
-			$offset += count( $sites );
-		} while ( 100 === count( $sites ) );
+			$site_count = count( $sites );
+			$offset    += $site_count;
+		} while ( 100 === $site_count );
 
 		// If we cleaned any site, also remove network-level transients for the same prefix.
 		if ( $did_any_cleanup ) {

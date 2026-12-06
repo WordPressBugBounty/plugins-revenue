@@ -116,6 +116,15 @@ class External_Urls {
 	}
 
 	/**
+	 * WPXPO custom development and dedicated support service.
+	 *
+	 * @return string
+	 */
+	public static function custom_development() {
+		return self::wpxpo( '/services/wordpress-custom-development/' );
+	}
+
+	/**
 	 * EDD checkout on the account site, for license purchase/renewal/upgrade.
 	 *
 	 * @param array $args Query args, e.g. `array( 'edd_license_key' => $key, 'renew' => 1 )`.

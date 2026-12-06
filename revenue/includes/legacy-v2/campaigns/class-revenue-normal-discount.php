@@ -43,6 +43,7 @@ class Revenue_Normal_Discount {
 		// Set Discounted Price on Cart Before Calculate Totals.
 		add_action( 'revenue_legacy_campaign_normal_discount_before_calculate_cart_totals', array( $this, 'set_price_on_cart' ), 10, 2 );
 		add_filter( 'revenue_legacy_campaign_normal_discount_cart_item_price', array( $this, 'cart_item_price' ), 9999, 2 );
+		add_filter( 'revenue_legacy_campaign_normal_discount_cart_item_subtotal', array( $this, 'cart_item_subtotal' ), 10, 2 );
 	}
 
 
@@ -347,5 +348,31 @@ class Revenue_Normal_Discount {
 		}
 
 		return $subtotal;
+	}
+
+	/**
+	 * Cart Item Subtotal
+	 *
+	 * WooCommerce builds the row subtotal from the product's price, which set_price_on_cart()
+	 * only sets while totals are calculated. Cart templates that render without recalculating
+	 * (XStore's Elementor cart widget) would otherwise show the row at full price while the
+	 * cart totals already include the discount.
+	 *
+	 * @param string $subtotal Subtotal.
+	 * @param array  $cart_item Cart Item.
+	 *
+	 * @return string
+	 */
+	public function cart_item_subtotal( $subtotal, $cart_item ) {
+
+		if ( ! isset( $cart_item['revx_campaign_id'], $cart_item['data'], $cart_item['quantity'] ) || ! $cart_item['data'] instanceof \WC_Product || ! WC()->cart ) {
+			return $subtotal;
+		}
+
+		// Price a copy with the totals' own pricing so rendering the row does not change the cart's product.
+		$cart_item['data'] = clone $cart_item['data'];
+		$this->set_price_on_cart( $cart_item, $cart_item['revx_campaign_id'] );
+
+		return WC()->cart->get_product_subtotal( $cart_item['data'], $cart_item['quantity'] );
 	}
 }

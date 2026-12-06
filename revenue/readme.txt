@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 3.1.4
+Stable tag: 3.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -37,7 +37,7 @@ WowRevenue helps WooCommerce store owners increase average order value with prod
 
 [youtube https://www.youtube.com/watch?v=PwiB8hmvVAY]
 
-= WowRevenue Pro = 
+= WowRevenue Pro =
 
 An optional, separately sold add-on plugin, WowRevenue Pro, adds further options on top of this plugin. The features described above are included in this plugin. The add-on supplies V3 all-products and product-category targeting, including its matching and storefront behavior. When the add-on is installed, its premium options may appear as locked until licensed. The add-on provides the Frequently Bought Together grid layout for cart, checkout and thank you page offers.
 
@@ -49,7 +49,7 @@ Related WooCommerce tools from the same team: [WowInvoice](https://wordpress.org
 
 = Source code and build tools =
 
-Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.1.4 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
+Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.2.0 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
 
 = Legacy V2 campaigns =
 
@@ -65,11 +65,15 @@ WowRevenue is translation-ready and works with WPML and Loco Translate. You can 
 
 == External services ==
 
-WowRevenue's campaign features run on your own site and do not require an external service account. WowRevenue does not send usage telemetry or load its scripts and fonts from external servers. Campaigns may display product images from the URLs configured in WooCommerce. WordPress core, WooCommerce and other installed plugins may make their own requests independently of WowRevenue.
+WowRevenue's campaign features run on your own site and need no external service account. WowRevenue sends no usage telemetry and loads no scripts or fonts from external servers. It contacts an external service only in the optional cases below.
+
+* **AI assistants you connect (MCP).** Off by default. After an administrator turns on the AI tools and connects an assistant, the AI provider receives what the assistant reads: campaign names and settings, product and category names, campaign performance figures and the WowRevenue design settings. Customer details are not returned. The provider's terms and privacy policy apply, for example [OpenAI](https://openai.com/policies/privacy-policy/), [Anthropic](https://www.anthropic.com/legal/privacy) or [Google for Gemini](https://policies.google.com/privacy).
+* **AI app sign-in (OAuth).** Only with the AI tools turned on: while an administrator approves a web app such as ChatGPT or Claude, and when that app later renews its sign-in, WowRevenue may download the app's public sign-in details from the app's own host to confirm the app's name and return address. The host receives your server's IP address, the WordPress version and your site address. No store data is sent. Only these hosts are contacted: chatgpt.com and chat.openai.com by OpenAI ([terms](https://openai.com/policies/terms-of-use/), [privacy](https://openai.com/policies/privacy-policy/)), claude.ai and claude.com by Anthropic ([terms](https://www.anthropic.com/legal/consumer-terms), [privacy](https://www.anthropic.com/legal/privacy)), and vscode.dev by Microsoft ([terms](https://www.microsoft.com/servicesagreement), [privacy](https://privacy.microsoft.com/privacystatement)). A site owner can add hosts with the `revenue_mcp_oauth_trusted_hosts` filter.
+* **WordPress.org.** Clicking the install button for the MCP Adapter plugin on the Mcp Tools screen uses the WordPress plugin installer, which downloads the plugin from WordPress.org and sends the plugin slug, your server's IP address and WordPress's standard request headers. [Privacy](https://wordpress.org/about/privacy/)
 
 = Campaign activity and local data =
 
-WowRevenue counts campaign views, cart activity and checkout visits on your WooCommerce site. It uses the WooCommerce session to count repeat checkout visits for the same cart only once. WowRevenue does not send these measurements to WPXPO or any external service.
+WowRevenue counts campaign views, cart activity and checkout visits on your WooCommerce site. It uses the WooCommerce session to count repeat checkout visits for the same cart only once. WowRevenue stores these measurements locally. An authorized MCP connection can read campaign performance figures, as described above.
 
 = Links to external websites =
 
@@ -89,6 +93,7 @@ No data is sent to the websites below by WowRevenue. They are opened in a new br
 * WordPress 6.8 or greater
 * WooCommerce (active)
 * PHP 7.4 or greater
+* Optional AI assistant tools: WordPress 6.9 or greater and the MCP Adapter plugin
 
 = Automatic installation =
 
@@ -128,22 +133,28 @@ Yes. Select Normal Discount in the new-campaign gallery to create a V3 campaign.
 
 When WowRevenue Pro is installed, premium options supplied by the add-on may appear as locked until licensed. V3 specific-product targeting is included in this plugin. V3 all-products and product-category targeting require the add-on. Existing campaigns that depend on unavailable add-on options may need to be adjusted before they can run.
 
+= Can I manage campaigns with an AI assistant? =
+
+Yes, on WordPress 6.9 or later. Install the free MCP Adapter plugin, turn on WowRevenue > Mcp Tools and follow the connection steps on that screen. Desktop and command-line assistants, such as Claude Desktop, Claude Code, Cursor, VS Code and Gemini CLI, connect with an application password. The web versions of ChatGPT, Claude and Gemini use the server address and built-in OAuth sign-in. Approve each connection with an administrator account. Your site needs a public HTTPS address for these web clients. Only administrators can use the tools.
+
 = Will I get support? =
 
 Yes. Please use the plugin's support forum on WordPress.org.
 
 == Screenshots ==
 
-1. Dashboard
-2. Bundle List
-3. Bundle Builder
-4. Buy X Get Y Discount
-5. Bundle Product
-6. Frequently Bought Together
-7. Volume Discount
-8. Mix and Match Product
+1. Bulk Discounts
+2. Fixed Product Bundle
+3. Mix and Match Products
+4. Frequently Bought Together (FBT)
+5. Buy X Get Y
 
 == Changelog ==
+
+= 3.2.0 – 6 December 2026 =
+* New: AI assistant tools (MCP). Create, edit and review campaigns, check campaign performance and change settings from ChatGPT, Claude, Gemini, Claude Code, Cursor, VS Code and other MCP clients. The tools are off by default, only administrators can use them, access can be read only, read and write, or full, and every change is recorded in an activity log. Requires WordPress 6.9 or later and the MCP Adapter plugin.
+* Improvement: The Upgrade Pro button in the header shows an animated crown instead of a lock.
+* Fix: Legacy Buy X Get Y, Normal Discount and Volume Discount cart rows show the offer price on themes that display the cart without recalculating totals.
 
 = 3.1.4 – 29 November 2026 =
 * Security: Prepare WooCommerce's excluded order statuses in analytics and campaign sorting, simplify the campaign counts query, and prepare schema migration clauses before combining them. 
