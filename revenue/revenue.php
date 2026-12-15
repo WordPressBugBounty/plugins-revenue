@@ -4,7 +4,7 @@
  * Plugin Name: WowRevenue - Product Bundles & Bulk Discounts
  * Plugin URI: https://www.wowrevenue.com/
  * Description: WowRevenue is a product bundles plugin with various discount campaigns, allowing you to create enticing offers and encourage shoppers to make more purchases. As a result, your average order value and overall revenue will be increased.
- * Version: 3.2.0
+ * Version: 3.2.1
  * Author: WowRevenue
  * Author URI: https://www.wowrevenue.com/
  * License: GPLv3
@@ -34,7 +34,7 @@ if ( ! defined( 'REVENUE_URL' ) ) {
 }
 
 if ( ! defined( 'REVENUE_VER' ) ) {
-	define( 'REVENUE_VER', '3.2.0' );
+	define( 'REVENUE_VER', '3.2.1' );
 }
 
 if ( ! defined( 'REVENUE_INTEGRATION_API' ) ) {

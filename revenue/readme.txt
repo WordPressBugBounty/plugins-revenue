@@ -2,10 +2,10 @@
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: bundle, product bundles, bogo, bulk discount, bought together
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 3.2.0
+Stable tag: 3.2.1 
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -65,26 +65,7 @@ WowRevenue is translation-ready and works with WPML and Loco Translate. You can 
 
 == External services ==
 
-WowRevenue's campaign features run on your own site and need no external service account. WowRevenue sends no usage telemetry and loads no scripts or fonts from external servers. It contacts an external service only in the optional cases below.
-
 * **AI assistants you connect (MCP).** Off by default. After an administrator turns on the AI tools and connects an assistant, the AI provider receives what the assistant reads: campaign names and settings, product and category names, campaign performance figures and the WowRevenue design settings. Customer details are not returned. The provider's terms and privacy policy apply, for example [OpenAI](https://openai.com/policies/privacy-policy/), [Anthropic](https://www.anthropic.com/legal/privacy) or [Google for Gemini](https://policies.google.com/privacy).
-* **AI app sign-in (OAuth).** Only with the AI tools turned on: while an administrator approves a web app such as ChatGPT or Claude, and when that app later renews its sign-in, WowRevenue may download the app's public sign-in details from the app's own host to confirm the app's name and return address. The host receives your server's IP address, the WordPress version and your site address. No store data is sent. Only these hosts are contacted: chatgpt.com and chat.openai.com by OpenAI ([terms](https://openai.com/policies/terms-of-use/), [privacy](https://openai.com/policies/privacy-policy/)), claude.ai and claude.com by Anthropic ([terms](https://www.anthropic.com/legal/consumer-terms), [privacy](https://www.anthropic.com/legal/privacy)), and vscode.dev by Microsoft ([terms](https://www.microsoft.com/servicesagreement), [privacy](https://privacy.microsoft.com/privacystatement)). A site owner can add hosts with the `revenue_mcp_oauth_trusted_hosts` filter.
-* **WordPress.org.** Clicking the install button for the MCP Adapter plugin on the Mcp Tools screen uses the WordPress plugin installer, which downloads the plugin from WordPress.org and sends the plugin slug, your server's IP address and WordPress's standard request headers. [Privacy](https://wordpress.org/about/privacy/)
-
-= Campaign activity and local data =
-
-WowRevenue counts campaign views, cart activity and checkout visits on your WooCommerce site. It uses the WooCommerce session to count repeat checkout visits for the same cart only once. WowRevenue stores these measurements locally. An authorized MCP connection can read campaign performance figures, as described above.
-
-= Links to external websites =
-
-No data is sent to the websites below by WowRevenue. They are opened in a new browser tab only when you click a link in the admin screens, and then each site's own terms and privacy policy apply:
-
-* wowrevenue.com and wpxpo.com: documentation, product information and support pages.
-* account.wpxpo.com: the account area for the optional add-on.
-* wordpress.org: the support forum, reviews and related-plugin directory pages. Related-plugin buttons open these pages in a new browser tab so you can review the plugin; installation and activation are handled separately through WordPress.
-* youtube.com and youtu.be: the tutorial video, which is a link and is not embedded in the admin.
-* getwholesalex.com and wowoptin.com: product pages of related plugins.
-* facebook.com: the WPXPO community group.
 
 == Installation == 
 
@@ -151,87 +132,19 @@ Yes. Please use the plugin's support forum on WordPress.org.
 
 == Changelog ==
 
+= 3.2.1 – 14 December 2026 =
+* Improvement: Compatible with WordPress 7.2.
+* Improvement: Variation selectors in campaigns grey out options that are out of stock or unavailable, as WooCommerce does, and start from the product's default variation or the first one that can be bought.
+* Improvement: The Pro features list in the campaign builder shows a preview of each feature, with a link to its documentation.
+* Improvement: Developers can adjust the Mix and Match price preview with the revenue_wow_mix_match_price_preview filter and listen for the revenue:mix-match-preview event.
+* Fix: Deleting campaigns from the Bundles list, the Overview and Legacy Campaigns no longer crashes the page on WordPress 7.2. The Legacy Campaigns ID filter, which crashed the same way, is removed.
+* Fix: Bundle variation prices match in the builder, on the product page and in the cart, every allowed variation is offered, and each bundle shows one row of variation selectors. Saved bundle prices are recalculated once after updating.
+* Fix: A Mix and Match product can no longer reach the cart without its chosen items, through express payment buttons, Order Again or other add-to-cart requests, where it was charged at full price. Shoppers are asked to choose their items on the product page.
+* Fix: Mix and Match price previews stay correct when the selection changes quickly or a page shows more than one Mix and Match campaign.
+
 = 3.2.0 – 6 December 2026 =
 * New: AI assistant tools (MCP). Create, edit and review campaigns, check campaign performance and change settings from ChatGPT, Claude, Gemini, Claude Code, Cursor, VS Code and other MCP clients. The tools are off by default, only administrators can use them, access can be read only, read and write, or full, and every change is recorded in an activity log. Requires WordPress 6.9 or later and the MCP Adapter plugin.
 * Improvement: The Upgrade Pro button in the header shows an animated crown instead of a lock.
 * Fix: Legacy Buy X Get Y, Normal Discount and Volume Discount cart rows show the offer price on themes that display the cart without recalculating totals.
 
-= 3.1.4 – 29 November 2026 =
-* Security: Prepare WooCommerce's excluded order statuses in analytics and campaign sorting, simplify the campaign counts query, and prepare schema migration clauses before combining them. 
-* Improvement: Frequently Bought Together has no limit on suggested products. The builder now recommends up to 5 products instead.
-
-= 3.1.3 – 26 November 2026 =
-* Security: Sanitize and validate storefront add-to-cart requests, including legacy campaigns and the Buy X Get Y product page form.
-* Security: Legacy Bundle Discount add-to-cart requests are checked against the saved bundle before the cart changes.
-* Improvement: Analytics counters use a plugin-specific object cache group, and counts already queued under the previous group are kept.
-* Fix: Campaign output buffers always close in the same place they open, so a campaign can no longer close or leave open a buffer belonging to the theme or another plugin.
-* Fix: Analytics counts that fail to save are retried instead of lost, and counts for deleted campaigns are no longer recorded.
-* Fix: Bundles and Growth Tools accept products that are available on backorder.
-* Fix: Campaigns keep their full width on themes that shift wide-aligned blocks.
-
-= 3.1.2 – 18 November 2026 =
-* Security: Validate and sanitize REST input for Analytics, Settings and the Frequently Bought Together preview.
-* Improvement: Checkout visits are counted with the WooCommerce session instead of WowRevenue cookies, and the old revenue_cart_hash and revenue_cart_stats cookies are removed.
-* Improvement: Suggested privacy policy text describing the campaign activity WowRevenue records on the site.
-* Improvement: Activating the plugin no longer redirects to the WowRevenue dashboard.
-* Improvement: More accurate Pro feature descriptions in campaign settings and on the Overview upgrade card.
-* Fix: Volume Discount campaigns keep their saved offer type when reopened in the builder.
-* Fix: Plus separator icons in Bundle and Frequently Bought Together campaigns use the correct background shade.
-
-= 3.1.1 – 29 October 2026 =
-* Fix: Volume Discount on variable products shows the variation choices inside each tier and hides WooCommerce's own selector, even when the campaign's saved product differs from the product being viewed.
-* Fix: Removed a layout override that left blank space under Add to Cart on flex-based themes, such as Woodmart with Elementor, on mobile.
-* Fix: Frequently Bought Together finds its product on the Cart, Checkout and thank-you pages.
-* Fix: Cart and Checkout blocks match each campaign to the correct cart line when the product link is unavailable.
-* Fix: Next Order Coupon shortcodes in customer order emails render for the recipient's own order.
-* Fix: Legacy Buy X Get Y no longer leaves an empty cart row when its trigger product is removed, which could cause a mini-cart error.
-* Fix: Legacy campaigns display at the Checkout after-shipping position.
-* Fix: Full-width Countdown Timer and Spending Goal bars no longer overflow when they have padding.
-* Fix: Volume tiers using the {qty-x} and {qty-y} tags stay recognised as Buy X Get Y offers in the builder.
-* Improvement: Activation and deactivation messages show the campaign name instead of its ID.
-* Improvement: Clearer Pro feature descriptions and a more compact upgrade card on the Overview page.
-* Security: Verify order access before deriving thank-you campaign context and product permissions before linked-product changes.
-* Security: Restrict generated legacy design styles, scope shared WooCommerce searches, and filter stock HTML.
-* Security: Restrict public Mix and Match previews to eligible offers and validate quantities before variation processing.
-* Improvement: Keep mixed-tier dispatch implementation in the compatible extension and remove unused public impression ingestion.
-* Improvement: Apply the explicit HTML policy to generated price returns while preserving currency and RTL markup.
-* Fix: Preserve legacy popup, sitewide and shortcode styles outside HTML filtering, and keep cart/checkout before and after placements independent.
-
-= 3.1.0 – 27 October 2026 =
-* Fix: Preserve legacy campaign styles during late rendering and AJAX updates without repeating shared styles.
-* Fix: Apply FBT editor preview discounts once and refresh prices when switching the pricing basis.
-* Security: Escape dynamic campaign template attributes.
-* Security: Restore published V2 CSS sanitization, Bundle product guards, coupon checks, and verified installation failure handling.
-* Fix: Preserve configured AJAX URLs and PHP slider metadata in the legacy storefront scripts.
-* Fix: Align Analytics navigation and APIs with WooCommerce report permissions, including Shop Manager access.
-* Fix: Handle incomplete legacy offers and reward selections, restore floating Volume output, and load coupon email styling safely.
-* Fix: Legacy thank-you-only coupons skip missing My Account placements without PHP warnings.
-* Improvement: Versioned integration API and retirement of obsolete integration entry points.
-* Fix: Shipping caches now reflect available campaign capabilities when an extension becomes unavailable.
-* Fix: Installing a recommended plugin now requires a separate Activate action before enabling it.
-* New: Full legacy V2 campaign editor within the V3 administration interface.
-* New: Normal Discount creation in the V3 campaign gallery.
-* Improvement: Independent V2 data-format and editor API versioning, with protected V2/V3 save boundaries.
-* Fix: Preserve legacy settings and campaign ownership when editing, duplicating and managing campaigns.
-
-= 3.0.0 – 11 October 2026 =
-* Security: Added nonce verification to cart-total and product-view AJAX requests.
-* Fix: Campaign initialization now waits for page content and deferred scripts to load.
-* Fix: Frequently Bought Together now respects individual quantity selections and synchronizes companion quantities only when required.
-* Fix: Buy X Get Y now respects the repeat-offer setting when calculating reward prices and accepts zero-discount rewards.
-* Fix: Volume Discount savings badges respect WooCommerce currency formatting, variable tiers honor the selected price basis, and preview titles match the storefront.
-* Fix: Custom campaign theme colors remain synchronized when switching templates.
-* Fix: Mix and Match supports decimal tier amounts and displays the selected bundle's regular total in Block Cart.
-* Fix: Campaign sales reports account for order status and refunds, and displayed revenue uses the store's currency formatting.
-* New: Bundle Product, sell a bundle as a real WooCommerce product.
-* New: Mix and Match Product, let shoppers build their own box as a WooCommerce product.
-* New: Volume and Buy X Get Y offers now work with the Add to Cart button on the product page.
-* New: Notice on campaigns that use features unavailable on the site.
-* Improvement: Rebuilt campaign builder and storefront for speed.
-* Improvement: No third-party tracking.
-
-= 2.3.2 – 29 September 2026 =
-* Improvement: Renamed the plugin to "WowRevenue - Product Bundles & Bulk Discounts" for clarity in the plugin directory and admin list.
-* Improvement: Removed the upgrade section from the Overview page.
-
-The full release history is included in changelog.txt in the plugin package.
+[See changelog for all versions](https://plugins.svn.wordpress.org/revenue/trunk/changelog.txt).

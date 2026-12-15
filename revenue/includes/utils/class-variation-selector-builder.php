@@ -137,8 +137,11 @@ class Variation_Selector_Builder {
 				},
 				$options
 			);
+			// A value the narrowed list no longer offers is cleared, not moved to the first option: the
+			// first option of each axis on its own may name a combination that does not exist.
+			// `apply_initial_selection()` fills the start from a whole buyable variation instead.
 			if ( ! in_array( (string) ( $attributes[ $slug ]['value'] ?? '' ), $values, true ) ) {
-				$attributes[ $slug ]['value'] = (string) ( $values[0] ?? '' );
+				$attributes[ $slug ]['value'] = '';
 			}
 		}
 
@@ -197,6 +200,190 @@ class Variation_Selector_Builder {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Can a shopper buy this variation right now?
+	 *
+	 * The storefront keeps an unavailable variation in its selector rows so its options still show, and
+	 * greys out an option only unavailable variations offer (`updateVariationRowSelectOptions()` in
+	 * `core/variation-group.js`). In stock includes backorders; `variation_is_active()` is the filter
+	 * WooCommerce's own variation form disables options by.
+	 *
+	 * @param \WC_Product|int $variation Variation product or ID.
+	 * @return bool
+	 */
+	public static function is_variation_available( $variation ): bool {
+		$variation = $variation instanceof \WC_Product ? $variation : wc_get_product( (int) $variation );
+
+		if ( ! $variation instanceof \WC_Product_Variation ) {
+			return false;
+		}
+
+		return $variation->is_in_stock() && $variation->variation_is_active();
+	}
+
+	/**
+	 * Where a variation chooser starts.
+	 *
+	 * The product's WooCommerce default ("Default Form Values") when a buyable variation offers it,
+	 * otherwise the first buyable variation, taken whole so the starting colour and size always exist
+	 * together. A greyed-out (`is_available: false`) variation is never the start. Mirrors
+	 * `pickInitialSelection()` in `core/variation-group.js`.
+	 *
+	 * @param \WC_Product $variable     Variable product whose default attributes are read.
+	 * @param array       $variations   Selector rows: `attributes` keyed by axis (with or without `attribute_`), `is_available`.
+	 * @param array       $axis_options Optional normalized axis slug => option values, to fill an "Any" axis with no default.
+	 * @param array       $preferred    Optional values already settled (a pinned variation), which outrank the product default.
+	 * @return array<string, string> Normalized axis slug => starting value; empty when nothing can be bought.
+	 */
+	public static function initial_selection( \WC_Product $variable, array $variations, array $axis_options = array(), array $preferred = array() ): array {
+		$defaults = array();
+
+		foreach ( (array) $variable->get_default_attributes() as $name => $value ) {
+			$slug = self::normalize_attribute_slug( (string) $name );
+
+			if ( '' !== $slug && '' !== (string) $value ) {
+				$defaults[ $slug ] = (string) $value;
+			}
+		}
+
+		foreach ( $preferred as $name => $value ) {
+			$slug = self::normalize_attribute_slug( (string) $name );
+
+			if ( '' !== $slug && '' !== (string) $value ) {
+				$defaults[ $slug ] = (string) $value;
+			}
+		}
+
+		$buyable = array();
+
+		foreach ( $variations as $row ) {
+			if ( ! is_array( $row ) || false === ( $row['is_available'] ?? true ) ) {
+				continue;
+			}
+
+			$attributes = array();
+
+			foreach ( (array) ( $row['attributes'] ?? array() ) as $name => $value ) {
+				$slug = self::normalize_attribute_slug( (string) $name );
+
+				if ( '' !== $slug ) {
+					$attributes[ $slug ] = (string) $value;
+				}
+			}
+
+			$buyable[] = $attributes;
+		}
+
+		if ( empty( $buyable ) ) {
+			return array();
+		}
+
+		$picked = null;
+
+		if ( $defaults ) {
+			foreach ( $buyable as $attributes ) {
+				$matches = true;
+
+				foreach ( $attributes as $slug => $value ) {
+					// An "Any" axis takes whatever the default says; a missing default does not rule a row out.
+					if ( '' !== $value && isset( $defaults[ $slug ] ) && $defaults[ $slug ] !== $value ) {
+						$matches = false;
+						break;
+					}
+				}
+
+				if ( $matches ) {
+					$picked = $attributes;
+					break;
+				}
+			}
+		}
+
+		if ( null === $picked ) {
+			$picked = $buyable[0];
+		}
+
+		$selection = array();
+
+		foreach ( $picked as $slug => $value ) {
+			if ( '' === $value ) {
+				$options = array_values( (array) ( $axis_options[ $slug ] ?? array() ) );
+				$value   = $defaults[ $slug ] ?? (string) ( $options[0] ?? '' );
+			}
+
+			$selection[ $slug ] = $value;
+		}
+
+		return $selection;
+	}
+
+	/**
+	 * Option values of a selector's axes, keyed by normalized slug, for `initial_selection()`.
+	 *
+	 * @param array $attributes Axes, each with `options` as values or `{ value, label }`.
+	 * @return array<string, string[]>
+	 */
+	public static function axis_option_values( array $attributes ): array {
+		$values = array();
+
+		foreach ( $attributes as $key => $attribute ) {
+			$name = (string) ( $attribute['slug'] ?? $attribute['name'] ?? $key );
+			$slug = self::normalize_attribute_slug( $name );
+
+			if ( '' === $slug ) {
+				continue;
+			}
+
+			$values[ $slug ] = array_values(
+				array_filter(
+					array_map(
+						static function ( $option ) {
+							return is_array( $option ) ? (string) ( $option['value'] ?? '' ) : (string) $option;
+						},
+						(array) ( $attribute['options'] ?? array() )
+					),
+					'strlen'
+				)
+			);
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Fill each empty axis `value` with the chooser's starting selection.
+	 *
+	 * A value already set (a variation the campaign pinned) is kept and steers the pick.
+	 *
+	 * @param \WC_Product $variable   Variable product.
+	 * @param array       $attributes Axes (keyed or listed), each with `slug` or `name`, `options` and `value`.
+	 * @param array       $variations Selector rows.
+	 * @return array The axes with every empty `value` the selection covers filled in.
+	 */
+	public static function apply_initial_selection( \WC_Product $variable, array $attributes, array $variations ): array {
+		$slugs     = array();
+		$preferred = array();
+
+		foreach ( $attributes as $key => $attribute ) {
+			$slug          = self::normalize_attribute_slug( (string) ( $attribute['slug'] ?? $attribute['name'] ?? $key ) );
+			$slugs[ $key ] = $slug;
+
+			if ( '' !== $slug && '' !== (string) ( $attribute['value'] ?? '' ) ) {
+				$preferred[ $slug ] = (string) $attribute['value'];
+			}
+		}
+
+		$selection = self::initial_selection( $variable, $variations, self::axis_option_values( $attributes ), $preferred );
+
+		foreach ( $attributes as $key => $attribute ) {
+			if ( '' === (string) ( $attribute['value'] ?? '' ) && isset( $selection[ $slugs[ $key ] ] ) ) {
+				$attributes[ $key ]['value'] = $selection[ $slugs[ $key ] ];
+			}
+		}
+
+		return $attributes;
 	}
 
 	/**
@@ -259,6 +446,7 @@ class Variation_Selector_Builder {
 				'src' => $image_src,
 				'alt' => $image_alt,
 			),
+			'is_available'          => self::is_variation_available( $variation_product ? $variation_product : $variation_id ),
 		);
 	}
 
@@ -399,7 +587,7 @@ class Variation_Selector_Builder {
 		}
 
 		return array(
-			'attributes' => $attributes,
+			'attributes' => self::apply_initial_selection( $variable, $attributes, $variations ),
 			'variations' => $variations,
 		);
 	}

@@ -478,6 +478,8 @@ class Mix_Match_Product_Template_Data {
 				'unit_offered'         => $unit_offered,
 				'unit_display'         => (float) wc_get_price_to_display( $variation, array( 'price' => $unit_regular ) ),
 				'unit_display_offered' => (float) wc_get_price_to_display( $variation, array( 'price' => $unit_offered ) ),
+				// Kept in the list so its options still show; the storefront greys out what only it offers.
+				'is_available'         => Variation_Selector_Builder::is_variation_available( $variation ),
 			);
 		}
 
@@ -505,14 +507,13 @@ class Mix_Match_Product_Template_Data {
 		foreach ( $attributes as $slug => $attribute ) {
 
 			$options = array_values( (array) ( $attribute['options'] ?? array() ) );
-			$value   = (string) ( $defaults[ $slug ] ?? '' );
 
 			$is_fixed = count( $options ) < 2;
 
-			// An "Any" axis on the default variation has no value to inherit: open on its first option.
-			if ( '' === $value ) {
-				$value = (string) ( $options[0]['value'] ?? '' );
-			}
+			// A fixed axis shows its one value. An open one is filled below from `initial_selection()`
+			// (product default when buyable, else the first buyable variation), not from the cheapest
+			// `default_id`, which may be out of stock and only prices the row.
+			$value = $is_fixed ? (string) ( $defaults[ $slug ] ?? $options[0]['value'] ?? '' ) : '';
 
 			$attributes[ $slug ]['options']  = $options;
 			$attributes[ $slug ]['value']    = $value;
@@ -524,6 +525,8 @@ class Mix_Match_Product_Template_Data {
 				$has_choices = true;
 			}
 		}
+
+		$attributes = Variation_Selector_Builder::apply_initial_selection( $variable, $attributes, $variations );
 
 		return array(
 			'attributes'           => array_values( $attributes ),

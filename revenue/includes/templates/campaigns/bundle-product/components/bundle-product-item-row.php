@@ -7,8 +7,9 @@
  *
  * No quantity input: a constituent's quantity is fixed and priced into the bundle. The checkbox
  * appears only on an optional upsell (`is_optional`). A constituent with quantity N gets N
- * variation selectors (times bundles bought), so every shipped unit is chosen; extra rows are
- * cloned by `bundle-product.js`, and this prints one bundle's worth (also the no-JS post).
+ * variation selectors, one per unit in a bundle; every bundle bought ships the same choices, so the
+ * add-to-cart quantity adds no rows. This prints those rows (also the no-JS post); `bundle-product.js`
+ * clones more only when an upsell's quantity stepper raises N.
  *
  * Only still-open axes become dropdowns, laid out as a table with axis names as column headings
  * (`--rev-bp-axis-count` sets the columns). Settled axes print beside the name and reach the cart

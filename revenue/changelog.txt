@@ -1,3 +1,13 @@
+= 3.2.1 – 14 December 2026 =
+* Improvement: Compatible with WordPress 7.2.
+* Improvement: Variation selectors in campaigns grey out options that are out of stock or unavailable, as WooCommerce does, and start from the product's default variation or the first one that can be bought.
+* Improvement: The Pro features list in the campaign builder shows a preview of each feature, with a link to its documentation.
+* Improvement: Developers can adjust the Mix and Match price preview with the revenue_wow_mix_match_price_preview filter and listen for the revenue:mix-match-preview event.
+* Fix: Deleting campaigns from the Bundles list, the Overview and Legacy Campaigns no longer crashes the page on WordPress 7.2. The Legacy Campaigns ID filter, which crashed the same way, is removed.
+* Fix: Bundle variation prices match in the builder, on the product page and in the cart, every allowed variation is offered, and each bundle shows one row of variation selectors. Saved bundle prices are recalculated once after updating.
+* Fix: A Mix and Match product can no longer reach the cart without its chosen items, through express payment buttons, Order Again or other add-to-cart requests, where it was charged at full price. Shoppers are asked to choose their items on the product page.
+* Fix: Mix and Match price previews stay correct when the selection changes quickly or a page shows more than one Mix and Match campaign.
+
 = 3.2.0 – 6 December 2026 =
 * New: AI assistant tools (MCP). Create, edit and review campaigns, check campaign performance and change settings from ChatGPT, Claude, Gemini, Claude Code, Cursor, VS Code and other MCP clients. The tools are off by default, only administrators can use them, access can be read only, read and write, or full, and every change is recorded in an activity log. Requires WordPress 6.9 or later and the MCP Adapter plugin.
 * Improvement: The Upgrade Pro button in the header shows an animated crown instead of a lock.

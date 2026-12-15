@@ -282,6 +282,8 @@ class Revenue_Options {
 			'legacy_campaigns_count'           => \Revenue\Includes\Legacy_V2\Legacy_V2_Router::count_legacy_campaigns(),
 			// Off-site URLs from External_Urls, so the React app (src/utils/urls.js) never hardcodes a host.
 			'urls'                             => External_Urls::for_localize(),
+			// Live sale hello bar and Overview sidebar artwork, or nulls (see Promo_Campaigns).
+			'promo'                            => Promo_Campaigns::for_localize(),
 			'current_locale'                   => get_locale(),
 			'userInfo'                         => array(
 				'name'  => $user_info->first_name ? $user_info->first_name . ( $user_info->last_name ? ' ' . $user_info->last_name : '' ) : $user_info->user_login,

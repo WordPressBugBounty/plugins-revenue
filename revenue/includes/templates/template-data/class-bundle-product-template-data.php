@@ -8,6 +8,7 @@
 namespace Revenue\Includes\Templates\Template_Data;
 
 use Revenue\Includes\DB\Campaigns_DB;
+use Revenue\Includes\Extensions\Pricing\Per_Product_Discount;
 use Revenue\Includes\Products\Product_Type_Registrar;
 use Revenue\Includes\Utils\Campaign_Pricing_Util;
 use Revenue\Includes\Utils\Variation_Selector_Builder;
@@ -69,7 +70,7 @@ class Bundle_Product_Template_Data {
 		$items         = array();
 		$regular_total = 0.0;
 		// Sibling variations of one parent are one constituent with a choice (see group_variation_rows()).
-		$rows = self::group_variation_rows( (array) ( $settings['products'] ?? array() ) );
+		$rows = self::group_variation_rows( (array) ( $settings['products'] ?? array() ), self::discount_prices_rows( $settings ) );
 
 		foreach ( $rows as $index => $row ) {
 			$item = self::build_item_row( $row, $index, $basis );
@@ -154,12 +155,15 @@ class Bundle_Product_Template_Data {
 	 * Collapse sibling variation rows of one parent into a single constituent.
 	 *
 	 * Merged row keeps quantity; `allowed_variation_ids` is the union and `variation_id` is cleared.
-	 * Rows with differing discounts stay apart. `Wow_Bundle_Price_Sync::compute_totals()` shares this grouping.
+	 * Rows with differing discounts stay apart only while each row is priced by its own discount;
+	 * under one shared offer the row discount prices nothing, and the builder shows the siblings as
+	 * one product. `Wow_Bundle_Price_Sync::compute_totals()` shares this grouping.
 	 *
-	 * @param array $rows Raw constituent rows from campaign settings.
+	 * @param array $rows              Raw constituent rows from campaign settings.
+	 * @param bool  $split_by_discount Whether a row's own discount prices it (see `discount_prices_rows()`).
 	 * @return array<int, array<string, mixed>> Rows in `sort_order`, siblings merged.
 	 */
-	public static function group_variation_rows( array $rows ): array {
+	public static function group_variation_rows( array $rows, bool $split_by_discount = true ): array {
 
 		$loose   = array();
 		$grouped = array();
@@ -183,7 +187,9 @@ class Bundle_Product_Template_Data {
 
 			// The discount is part of the key rather than something the merge resolves, so rows that
 			// price differently can never end up sharing a line.
-			$key = $parent_id . '|' . sanitize_key( (string) ( $row['discount_type'] ?? 'no_discount' ) ) . '|' . (float) ( $row['discount_value'] ?? 0 );
+			$key = $split_by_discount
+				? $parent_id . '|' . sanitize_key( (string) ( $row['discount_type'] ?? 'no_discount' ) ) . '|' . (float) ( $row['discount_value'] ?? 0 )
+				: (string) $parent_id;
 
 			if ( ! isset( $grouped[ $key ] ) ) {
 				$grouped[ $key ] = array(
@@ -247,6 +253,19 @@ class Bundle_Product_Template_Data {
 		);
 
 		return array_values( $result );
+	}
+
+	/**
+	 * Whether each constituent row is priced by its own discount.
+	 *
+	 * Only in per-product mode, and only while an extension provides that mode; otherwise one shared
+	 * offer prices the whole bundle and a row's stored discount prices nothing.
+	 *
+	 * @param array $settings Campaign settings.
+	 * @return bool
+	 */
+	public static function discount_prices_rows( array $settings ): bool {
+		return ! Per_Product_Discount::is_global( $settings['offer_on'] ?? '', 'bundle_product' );
 	}
 
 	/**
@@ -645,6 +664,8 @@ class Bundle_Product_Template_Data {
 				'unit_regular'  => $unit,
 				'delta_regular' => 0.0,
 				'delta_offered' => 0.0,
+				// Kept in the list so its options still show; the storefront greys out what only it offers.
+				'is_available'  => Variation_Selector_Builder::is_variation_available( $variation ),
 			);
 		}
 
@@ -654,28 +675,18 @@ class Bundle_Product_Template_Data {
 
 		$attributes = Variation_Selector_Builder::filter_attributes_by_variations( $attributes, $variations );
 
-		$defaults = array();
-
-		foreach ( $variations as $variation ) {
-			if ( (int) $variation['id'] === $default_id ) {
-				$defaults = (array) $variation['attributes'];
-				break;
-			}
-		}
-
 		$has_choices = false;
 
 		foreach ( $attributes as $slug => $attribute ) {
 
 			$options = array_values( (array) ( $attribute['options'] ?? array() ) );
-			$value   = (string) ( $defaults[ $slug ] ?? '' );
 
 			// One option left is a fact, not a choice: no dropdown.
 			$is_fixed = count( $options ) < 2;
 
-			if ( $is_fixed && '' === $value ) {
-				$value = (string) ( $options[0]['value'] ?? '' );
-			}
+			// An open axis is filled below from `initial_selection()`: the product default when buyable,
+			// else the first buyable variation. `default_id` (cheapest) only prices the bundle.
+			$value = $is_fixed ? (string) ( $options[0]['value'] ?? '' ) : '';
 
 			$attributes[ $slug ]['options']  = $options;
 			$attributes[ $slug ]['value']    = $value;
@@ -687,6 +698,8 @@ class Bundle_Product_Template_Data {
 				$has_choices = true;
 			}
 		}
+
+		$attributes = Variation_Selector_Builder::apply_initial_selection( $variable, $attributes, $variations );
 
 		return array(
 			'attributes'           => array_values( $attributes ),
@@ -805,7 +818,10 @@ class Bundle_Product_Template_Data {
 
 				$items[ $index ]['variation_selector']['variations'][ $position ]['delta_regular'] = $variation_display - $baseline_display;
 				$items[ $index ]['variation_selector']['variations'][ $position ]['delta_offered'] = $offered_display - $base_offered_display;
-				$items[ $index ]['variation_selector']['variations'][ $position ]['unit_display']  = $variation_display;
+				// `delta_offered` moves the bundle's discounted price. The row has no discount of its own
+				// under one shared offer, so its line moves by the regular difference.
+				$items[ $index ]['variation_selector']['variations'][ $position ]['line_delta_offered'] = $variation_display - $baseline_display;
+				$items[ $index ]['variation_selector']['variations'][ $position ]['unit_display']       = $variation_display;
 			}
 		}
 	}

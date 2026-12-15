@@ -11,6 +11,7 @@ use Revenue\Includes\Extensions\Extensions;
 use Revenue\Includes\Extensions\Pricing\Campaign_Pricing_Entry;
 use Revenue\Includes\Integrations\Currency\Currency_Switcher_Manager;
 use Revenue\Includes\Utils\Campaign_Pricing_Util;
+use Revenue\Includes\Utils\Variation_Selector_Builder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -262,8 +263,13 @@ class Normal_Discount_Template_Data {
 							'src' => (string) ( $variation_row['image']['src'] ?? $var_image_url ),
 							'alt' => (string) ( $variation_row['image']['alt'] ?? $name ),
 						),
+						// Kept in the list so its options still show; the storefront greys out what only it offers.
+						'is_available'       => Variation_Selector_Builder::is_variation_available( $var_product ),
 					);
 				}
+
+				// Starting pick: the product default when buyable, else the first buyable variation.
+				$attributes_data = Variation_Selector_Builder::apply_initial_selection( $wc_product, $attributes_data, $variations_list );
 
 				$variation_json = wp_json_encode(
 					array(

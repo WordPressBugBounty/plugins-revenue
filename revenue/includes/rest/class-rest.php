@@ -72,6 +72,7 @@ class Rest {
 			'settings'         => \Revenue\Includes\Rest\Settings_Rest::class,
 			'fbt_preview'      => \Revenue\Includes\Rest\Fbt_Preview_Rest::class,
 			'view_preferences' => \Revenue\Includes\Rest\View_Preferences_Rest::class,
+			'hello_bar'        => \Revenue\Includes\Rest\Hello_Bar_Rest::class,
 		);
 
 		foreach ( $controllers as $key => $controller_class ) {

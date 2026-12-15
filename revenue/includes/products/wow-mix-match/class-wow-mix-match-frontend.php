@@ -448,13 +448,14 @@ class Wow_Mix_Match_Frontend {
 				'total_offered_display' => (float) $pricing['total_offered'],
 			);
 
-		wp_send_json_success(
-			array_merge(
-				$pricing,
-				$display_prices,
-				array( 'quantity' => array_sum( wp_list_pluck( $selected, 'quantity' ) ) )
-			)
+		$preview = array_merge(
+			$pricing,
+			$display_prices,
+			array( 'quantity' => array_sum( wp_list_pluck( $selected, 'quantity' ) ) )
 		);
+
+		// Let product integrations quote the same server-priced selection.
+		wp_send_json_success( apply_filters( 'revenue_wow_mix_match_price_preview', $preview, $product_id ) );
 	}
 
 	/**

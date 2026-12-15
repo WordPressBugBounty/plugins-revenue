@@ -326,7 +326,7 @@ class Wow_Bundle_Frontend {
 		$product_id = absint( wp_unslash( $_REQUEST['add-to-cart'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WooCommerce add-to-cart link has no nonce; id cast with absint or checked numeric
 		$quantity   = empty( $_REQUEST['quantity'] ) ? 1 : wc_stock_amount( sanitize_text_field( wp_unslash( $_REQUEST['quantity'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WooCommerce add-to-cart link has no nonce; id cast with absint or checked numeric
 
-		if ( ! self::validate_posted_selection( $product_id, (int) $quantity ) ) {
+		if ( ! self::validate_posted_selection( $product_id ) ) {
 			return;
 		}
 
@@ -395,12 +395,12 @@ class Wow_Bundle_Frontend {
 	 *
 	 * An unanswered "Any size" axis must not be defaulted (a warehouse guess). Campaign-pinned axes
 	 * (`is_fixed`) are skipped. `bundle-product.js` checks first; this is the second line of defence.
+	 * Checks one bundle's worth of units: every bundle being added shares the same choices.
 	 *
 	 * @param int $product_id Wow Bundle product ID.
-	 * @param int $quantity   Number of bundles being added.
 	 * @return bool False when something was left unanswered, and a notice has been added.
 	 */
-	private static function validate_posted_selection( $product_id, $quantity ) {
+	private static function validate_posted_selection( $product_id ) {
 
 		$view_model = Bundle_Product_Template_Data::build_for_product( $product_id );
 
@@ -417,7 +417,6 @@ class Wow_Bundle_Frontend {
 			'extra' => array_values( (array) ( $view_model['extras'] ?? array() ) ),
 		);
 
-		$quantity   = max( 1, (int) $quantity );
 		$opted      = self::read_posted_opt_ins();
 		$quantities = self::read_posted_extra_quantities();
 		$missing    = array();
@@ -461,7 +460,7 @@ class Wow_Bundle_Frontend {
 					continue;
 				}
 
-				$units = self::resolve_extra_quantity( $quantities, $scope, (int) $row_index, (array) $row ) * $quantity;
+				$units = self::resolve_extra_quantity( $quantities, $scope, (int) $row_index, (array) $row );
 
 				// Named by settled axes too: a bundle can hold the same product twice on different ones.
 				$name   = (string) ( $row['name'] ?? '' );
@@ -499,8 +498,9 @@ class Wow_Bundle_Frontend {
 	}
 
 	/**
-	 * Read the posted variation choices into one configuration per bundle, then group the duplicates.
+	 * Read the posted variation choices into the one configuration every bundle being added shares.
 	 *
+	 * The form posts one bundle's worth of units, so the whole quantity lands on a single cart row.
 	 * Nothing posted is trusted beyond its shape: `Wow_Bundle_Cart::group_chosen_variations()` re-checks
 	 * each ID against the product's children. A failure falls back to the default variation.
 	 *
@@ -543,102 +543,90 @@ class Wow_Bundle_Frontend {
 			'extra' => array_values( (array) ( $view_model['extras'] ?? array() ) ),
 		);
 
-		$configurations = array();
+		$selection = array();
 
-		for ( $bundle = 0; $bundle < $quantity; $bundle++ ) {
+		foreach ( $scopes as $scope => $rows ) {
+			foreach ( $rows as $row_index => $row ) {
 
-			$selection = array();
+				if ( ! apply_filters(
+					'revenue_wow_bundle_row_selected',
+					true,
+					$row,
+					$scope,
+					(int) $row_index,
+					$opted
+				) ) {
+					continue;
+				}
 
-			foreach ( $scopes as $scope => $rows ) {
-				foreach ( $rows as $row_index => $row ) {
+				$row_quantity = self::resolve_extra_quantity( $quantities, $scope, (int) $row_index, (array) $row );
 
-					if ( ! apply_filters(
-						'revenue_wow_bundle_row_selected',
-						true,
-						$row,
-						$scope,
-						(int) $row_index,
-						$opted
-					) ) {
+				/**
+				 * Add extension data to a selected bundle row's configuration.
+				 *
+				 * @param array $selection    Current configuration.
+				 * @param array $row          View-model row.
+				 * @param int   $row_index    Row index.
+				 * @param int   $row_quantity Resolved row quantity.
+				 */
+				$selection = apply_filters(
+					'revenue_wow_bundle_row_configuration',
+					$selection,
+					$row,
+					(int) $row_index,
+					$row_quantity
+				);
+
+				if ( empty( $row['variation_selector']['variations'] ) ) {
+					continue;
+				}
+
+				$owner = absint( $owners[ $scope ][ $row_index ] ?? 0 );
+
+				if ( (int) ( $row['product_id'] ?? 0 ) !== $owner ) {
+					continue;
+				}
+
+				$variations = (array) $row['variation_selector']['variations'];
+				$units      = array();
+
+				for ( $unit = 0; $unit < $row_quantity; $unit++ ) {
+
+					$chosen = $posted[ $scope ][ $row_index ][ $unit ] ?? null;
+
+					if ( ! is_array( $chosen ) ) {
 						continue;
 					}
 
-					$row_quantity = self::resolve_extra_quantity( $quantities, $scope, (int) $row_index, (array) $row );
+					$attributes = array();
 
-					/**
-					 * Add extension data to a selected bundle row's configuration.
-					 *
-					 * @param array $selection    Current configuration.
-					 * @param array $row          View-model row.
-					 * @param int   $row_index    Row index.
-					 * @param int   $row_quantity Resolved row quantity.
-					 */
-					$selection = apply_filters(
-						'revenue_wow_bundle_row_configuration',
-						$selection,
-						$row,
-						(int) $row_index,
-						$row_quantity
-					);
+					foreach ( $chosen as $slug => $value ) {
+						$slug = sanitize_title( (string) $slug );
 
-					if ( empty( $row['variation_selector']['variations'] ) ) {
-						continue;
-					}
-
-					$owner = absint( $owners[ $scope ][ $row_index ] ?? 0 );
-
-					if ( (int) ( $row['product_id'] ?? 0 ) !== $owner ) {
-						continue;
-					}
-
-					$variations = (array) $row['variation_selector']['variations'];
-					$units      = array();
-
-					for ( $unit = 0; $unit < $row_quantity; $unit++ ) {
-
-						$chosen = $posted[ $scope ][ $row_index ][ ( $bundle * $row_quantity ) + $unit ] ?? null;
-
-						if ( ! is_array( $chosen ) ) {
-							continue;
-						}
-
-						$attributes = array();
-
-						foreach ( $chosen as $slug => $value ) {
-							$slug = sanitize_title( (string) $slug );
-
-							if ( '' !== $slug && '' !== (string) $value ) {
-								$attributes[ $slug ] = sanitize_text_field( (string) $value );
-							}
-						}
-
-						$matched = self::match_variation( $variations, $attributes );
-
-						if ( $matched ) {
-							$units[ $unit ] = $matched;
+						if ( '' !== $slug && '' !== (string) $value ) {
+							$attributes[ $slug ] = sanitize_text_field( (string) $value );
 						}
 					}
 
-					if ( $units ) {
-						$selection[ $scope ][ $row_index ] = $units;
+					$matched = self::match_variation( $variations, $attributes );
+
+					if ( $matched ) {
+						$units[ $unit ] = $matched;
 					}
 				}
+
+				if ( $units ) {
+					$selection[ $scope ][ $row_index ] = $units;
+				}
 			}
-
-			$signature = md5( (string) wp_json_encode( $selection ) );
-
-			if ( isset( $configurations[ $signature ] ) ) {
-				++$configurations[ $signature ]['quantity'];
-				continue;
-			}
-
-			$configurations[ $signature ] = array(
-				'quantity'  => 1,
-				'selection' => $selection,
-			);
 		}
 
-		return $configurations ? array_values( $configurations ) : $fallback;
+		return array(
+			array(
+				'quantity'  => $quantity,
+				'selection' => $selection,
+			),
+		);
 	}
 
 	/**

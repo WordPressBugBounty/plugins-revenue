@@ -132,9 +132,10 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 						<div class="rev-variation-select-wrapper">
 							<select class="rev-product-variation-select" data-revx-role="attribute-selector"
 								data-row-index="<?php echo esc_attr( (string) $row_index ); ?>"
-								data-attr-name="<?php echo esc_attr( (string) ( $attr['name'] ?? '' ) ); ?>">
+								data-attr-name="<?php echo esc_attr( (string) ( $attr['name'] ?? '' ) ); ?>"
+								data-default-value="<?php echo esc_attr( (string) ( $attr['value'] ?? '' ) ); ?>">
 								<?php foreach ( (array) ( $attr['options'] ?? array() ) as $option ) : ?>
-								<option value="<?php echo esc_attr( (string) ( $option['value'] ?? '' ) ); ?>">
+								<option value="<?php echo esc_attr( (string) ( $option['value'] ?? '' ) ); ?>" <?php selected( (string) ( $option['value'] ?? '' ), (string) ( $attr['value'] ?? '' ) ); ?>>
 									<?php echo esc_html( (string) ( $option['label'] ?? '' ) ); ?>
 								</option>
 								<?php endforeach; ?>

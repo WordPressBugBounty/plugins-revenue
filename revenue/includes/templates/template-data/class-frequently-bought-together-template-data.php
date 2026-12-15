@@ -11,6 +11,7 @@ use Revenue\Includes\Campaigns\Campaign_Data_Helper;
 use Revenue\Includes\Extensions\Pricing\Campaign_Pricing_Entry;
 use Revenue\Includes\Extensions\Pricing\Fbt_Main_Products;
 use Revenue\Includes\Utils\Campaign_Pricing_Util;
+use Revenue\Includes\Utils\Variation_Selector_Builder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -700,41 +701,14 @@ class Frequently_Bought_Together_Template_Data {
 				'offered_price'     => (float) $display_prices['display_offered_price'],
 				'image_url'         => (string) ( $variation['image']['src'] ?? '' ),
 				'attributes'        => $attrs,
+				// Kept in the list so its options still show; the storefront greys out what only it offers.
+				'is_available'      => Variation_Selector_Builder::is_variation_available( $variation_product ),
 			);
 		}
 
-		// Start on a real variation (Woo default, else the first one), so the JS never blanks an invalid mix.
-		if ( empty( $default_values ) ) {
-			foreach ( (array) $variable_product->get_default_attributes() as $name => $value ) {
-				$key = self::normalize_variation_attribute_key( (string) $name );
-				if ( '' !== $key && '' !== (string) $value ) {
-					$default_values[ $key ] = (string) $value;
-				}
-			}
-		}
-		$default_variation = null;
-		foreach ( $variations as $variation ) {
-			$matches = true;
-			foreach ( $default_values as $key => $value ) {
-				$actual = (string) ( $variation['attributes'][ $key ] ?? '' );
-				if ( '' !== $actual && $actual !== $value ) {
-					$matches = false;
-					break;
-				}
-			}
-			if ( $matches ) {
-				$default_variation = $variation;
-				break;
-			}
-		}
-		if ( null === $default_variation && ! empty( $variations ) ) {
-			$default_variation = $variations[0];
-		}
-		foreach ( (array) ( $default_variation['attributes'] ?? array() ) as $key => $value ) {
-			if ( isset( $attributes[ $key ] ) && '' !== $value ) {
-				$attributes[ $key ]['value'] = (string) $value;
-			}
-		}
+		// Start on the product's WooCommerce default when a buyable variation offers it, else the first
+		// buyable variation; a pinned variation's values (already in `value`) win.
+		$attributes = Variation_Selector_Builder::apply_initial_selection( $variable_product, $attributes, $variations );
 
 		foreach ( $attributes as $key => $attribute ) {
 			$allowed_values = array();

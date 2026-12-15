@@ -223,7 +223,7 @@ class Wow_Bundle_Price_Sync {
 		$line_count       = 0;
 		$tax_ids          = array();
 
-		foreach ( Bundle_Product_Template_Data::group_variation_rows( (array) ( $settings['products'] ?? array() ) ) as $row ) {
+		foreach ( Bundle_Product_Template_Data::group_variation_rows( (array) ( $settings['products'] ?? array() ), Bundle_Product_Template_Data::discount_prices_rows( $settings ) ) as $row ) {
 			$line = self::resolve_line( $row, $basis );
 
 			if ( ! $line ) {
@@ -630,6 +630,18 @@ class Wow_Bundle_Price_Sync {
 		}
 
 		return $count;
+	}
+
+	/**
+	 * Queue a resync of every Wow Bundle, for when the price rules themselves change.
+	 *
+	 * Queued rather than run inline (see `enqueue()`), so a store with many bundles is not repriced
+	 * inside one request. Action Scheduler only takes jobs once `init` has run.
+	 *
+	 * @return void
+	 */
+	public static function queue_resync_all() {
+		self::enqueue( Campaigns_DB::instance()->get_bundle_product_campaign_ids() );
 	}
 
 	/**

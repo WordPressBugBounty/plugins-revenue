@@ -56,6 +56,7 @@ class Install {
 		'3.3.2' => 'migrate_to_v3_3_2',
 		'3.3.3' => 'migrate_to_v3_3_3',
 		'3.3.4' => 'migrate_to_v3_3_4',
+		'3.3.5' => 'migrate_to_v3_3_5',
 	);
 
 	/**
@@ -927,6 +928,27 @@ class Install {
 	/** Swap analytics `date_campaign` for the covering `date_campaign_totals` so date range sums read the index only. */
 	public static function migrate_to_v3_3_4() {
 		return self::ensure_analytics_schema();
+	}
+
+	/**
+	 * Reprice every Wow Bundle once.
+	 *
+	 * Under one shared offer, sibling variations whose stored discounts differ now count as one
+	 * product instead of two, so a bundle saved that way had its stored price (what the cart charges)
+	 * summed over both. Migrations run before `init`, where Action Scheduler does not take jobs yet.
+	 *
+	 * @return bool
+	 */
+	public static function migrate_to_v3_3_5() {
+		$queue = array( \Revenue\Includes\Services\Wow_Bundle_Price_Sync::class, 'queue_resync_all' );
+
+		if ( did_action( 'init' ) ) {
+			call_user_func( $queue );
+		} else {
+			add_action( 'init', $queue, 20 );
+		}
+
+		return true;
 	}
 
 	/**

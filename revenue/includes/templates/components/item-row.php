@@ -148,19 +148,9 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 									? $attr_slug
 									: str_replace( 'attribute_', '', $attr_name );
 
-								/*
-								* Bundle Product historically displayed the first available option when
-								* the campaign did not provide an explicit attribute default. Preserve
-								* that behavior, but make the selection explicit so JavaScript and the
-								* hidden cart fields receive the same value.
-								*/
-								if ( $is_bp && '' === $attr_value && ! empty( $attr_options ) ) {
-									$first_option = reset( $attr_options );
-
-									$attr_value = is_array( $first_option )
-										? (string) ( $first_option['value'] ?? '' )
-										: (string) $first_option;
-								}
+								// `$attr_value` is the start `Variation_Selector_Builder::initial_selection()` chose (product
+								// default when buyable, else the first buyable variation). Empty means nothing can be
+								// bought, so the placeholder shows rather than a value the storefront would grey out.
 
 								$placeholder = (string) ( $attr['placeholder'] ?? '' );
 

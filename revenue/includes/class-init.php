@@ -15,6 +15,7 @@ use Revenue\Includes\Xpo;
 use Revenue\Includes\Campaigns;
 use Revenue\Includes\Campaigns\Campaign_Handler_Manager;
 use Revenue\Includes\Utils\External_Urls;
+use Revenue\Includes\Utils\Promo_Campaigns;
 use Revenue\Includes\Utils\Product_Utility;
 use Revenue\Includes\Hooks;
 use Revenue\Includes\View_Helper;
@@ -385,10 +386,12 @@ final class Init {
 
 		$links = array_merge( $first_part, $links );
 
+		$offer = Promo_Campaigns::get_plugin_link_offer();
+
 		$links['get_discounts'] = sprintf(
 			'<a style="color:#00a44a; font-weight: 700;" target="_blank" href="%s">%s</a>',
-			esc_url( revenue()->get_pricing_page_url() ),
-			esc_html__( 'Upgrade', 'revenue' )
+			esc_url( $offer ? $offer['url'] : revenue()->get_pricing_page_url() ),
+			$offer ? esc_html( $offer['text'] ) : esc_html__( 'Upgrade', 'revenue' )
 		);
 
 		return $links;

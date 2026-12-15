@@ -929,10 +929,13 @@ class Buy_X_Get_Y_Template_Data {
 				'offered_price'     => (float) $display_prices['display_offered_price'],
 				'image_url'         => $var_image_url ?: (string) ( $variation['image']['src'] ?? '' ),
 				'attributes'        => $attrs,
+				// Kept in the list so its options still show; the storefront greys out what only it offers.
+				'is_available'      => Variation_Selector_Builder::is_variation_available( $var_product ),
 			);
 		}
 
 		$attributes = Variation_Selector_Builder::filter_attributes_by_variations( $attributes, $variations );
+		$attributes = Variation_Selector_Builder::apply_initial_selection( $variable_product, $attributes, $variations );
 
 		return array(
 			'attributes' => array_values( $attributes ),

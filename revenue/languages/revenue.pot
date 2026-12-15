@@ -8,6 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: WowRevenue <support@wowrevenue.com>\n"
 "Last-Translator: WowRevenue <support@wowrevenue.com>\n"
+"POT-Creation-Date: 2026-12-14 12:13+0000\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/revenue\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -16,19 +17,19 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../includes/class-init.php:382
+#: ../includes/class-init.php:383
 msgid "Create Bundle"
 msgstr ""
 
-#: ../includes/class-init.php:391
+#: ../includes/class-init.php:394
 msgid "Upgrade"
 msgstr ""
 
-#: ../includes/class-init.php:409, ../includes/class-init.php:409
+#: ../includes/class-init.php:412, ../includes/class-init.php:412
 msgid "Docs"
 msgstr ""
 
-#: ../includes/class-init.php:410, ../includes/class-init.php:410
+#: ../includes/class-init.php:413, ../includes/class-init.php:413
 msgid "Support"
 msgstr ""
 
@@ -68,7 +69,7 @@ msgstr ""
 msgid "WowRevenue records campaign views, cart activity and checkout visits as aggregate counts on this site. It uses the WooCommerce session to avoid counting repeat checkout visits for the same cart during a shopping session. Campaign sales reports use WooCommerce order data. WowRevenue does not send these measurements to an external service."
 msgstr ""
 
-#: ../includes/class-revenue-functions.php:263, ../includes/utils/class-frontend-scripts.php:377, ../includes/utils/class-product-utility.php:70, ../includes/campaigns/types/class-bundle-product-campaign.php:46, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1678, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:121, ../includes/campaigns/types/class-mix-match-product-campaign.php:67, ../includes/campaigns/types/class-normal-discount-campaign.php:68, ../includes/campaigns/types/class-volume-discount-campaign.php:88, ../includes/templates/components/mix-match-summary-bar.php:25, ../includes/templates/template-data/class-bundle-product-template-data.php:319, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:520, ../includes/templates/template-data/class-normal-discount-template-data.php:39, ../includes/templates/template-data/class-volume-discount-template-data.php:438, ../includes/templates/campaigns/mix-match-product/template1.php:51, ../includes/templates/campaigns/frequently-bought-together/components/fbt-item-row.php:72
+#: ../includes/class-revenue-functions.php:263, ../includes/utils/class-frontend-scripts.php:377, ../includes/utils/class-product-utility.php:70, ../includes/campaigns/types/class-bundle-product-campaign.php:46, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1678, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:121, ../includes/campaigns/types/class-mix-match-product-campaign.php:67, ../includes/campaigns/types/class-normal-discount-campaign.php:68, ../includes/campaigns/types/class-volume-discount-campaign.php:88, ../includes/templates/components/mix-match-summary-bar.php:25, ../includes/templates/template-data/class-bundle-product-template-data.php:338, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:520, ../includes/templates/template-data/class-normal-discount-template-data.php:40, ../includes/templates/template-data/class-volume-discount-template-data.php:438, ../includes/templates/campaigns/mix-match-product/template1.php:51, ../includes/templates/campaigns/frequently-bought-together/components/fbt-item-row.php:72
 msgid "Save {discount_value}"
 msgstr ""
 
@@ -679,7 +680,7 @@ msgstr ""
 msgid "WowRevenue Free Shipping"
 msgstr ""
 
-#: ../includes/legacy-v2/class-revenue-functions.php:81, ../includes/mcp/class-abilities.php:60, ../includes/mcp/class-server.php:174
+#: ../includes/legacy-v2/class-revenue-functions.php:81, ../includes/mcp/class-abilities.php:60, ../includes/mcp/class-server.php:174, ../includes/utils/class-promo-campaigns.php:50, ../includes/utils/class-promo-campaigns.php:60
 msgid "WowRevenue"
 msgstr ""
 
@@ -1026,7 +1027,7 @@ msgstr ""
 msgid "No Discount"
 msgstr ""
 
-#: ../includes/legacy-v2/class-revenue-template-utils.php:2714, ../includes/legacy-v2/class-revenue-template-utils.php:2715, ../includes/utils/class-campaign-pricing-util.php:184, ../includes/utils/class-campaign-pricing-util.php:208, ../includes/utils/class-campaign-pricing-util.php:258, ../includes/utils/class-frontend-scripts.php:376, ../includes/utils/class-product-utility.php:464, ../includes/utils/class-product-utility.php:523, ../includes/extensions/pricing/class-campaign-pricing-entry.php:111, ../includes/extensions/pricing/class-campaign-pricing-entry.php:172, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:448, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:458, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:466, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:483, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:650, ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:137
+#: ../includes/legacy-v2/class-revenue-template-utils.php:2714, ../includes/legacy-v2/class-revenue-template-utils.php:2715, ../includes/utils/class-campaign-pricing-util.php:184, ../includes/utils/class-campaign-pricing-util.php:208, ../includes/utils/class-campaign-pricing-util.php:258, ../includes/utils/class-frontend-scripts.php:376, ../includes/utils/class-product-utility.php:464, ../includes/utils/class-product-utility.php:523, ../includes/extensions/pricing/class-campaign-pricing-entry.php:111, ../includes/extensions/pricing/class-campaign-pricing-entry.php:172, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:448, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:458, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:466, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:483, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:650, ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:138
 msgid "Free"
 msgstr ""
 
@@ -2258,6 +2259,10 @@ msgstr ""
 msgid "Bundle settings are required for preview."
 msgstr ""
 
+#: ../includes/rest/class-hello-bar-rest.php:81
+msgid "Unknown hello bar."
+msgstr ""
+
 #: ../includes/rest/class-registry-validator.php:120
 msgid "This campaign type is not available on this site."
 msgstr ""
@@ -2351,15 +2356,15 @@ msgstr ""
 msgid "Buy More, Save More"
 msgstr ""
 
-#: ../includes/services/class-campaign-service.php:560, ../includes/templates/class-campaign-template-data.php:156, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1680, ../includes/campaigns/types/class-normal-discount-campaign.php:67, ../includes/campaigns/types/class-volume-discount-campaign.php:87, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:125, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:105, ../includes/integrations/legacy/class-normal-legacy-compatibility.php:115, ../includes/integrations/legacy/class-volume-legacy-compatibility.php:105, ../includes/templates/components/mix-match-summary-bar.php:17, ../includes/templates/template-data/class-normal-discount-template-data.php:322, ../includes/templates/template-data/class-volume-discount-template-data.php:83, ../includes/templates/campaigns/normal-discount/template1.php:21, ../includes/templates/campaigns/volume-discount/template1.php:37, ../includes/templates/campaigns/frequently-bought-together/components/fbt-footer.php:28, ../includes/templates/campaigns/normal-discount/components/product-card.php:21
+#: ../includes/services/class-campaign-service.php:560, ../includes/templates/class-campaign-template-data.php:156, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1680, ../includes/campaigns/types/class-normal-discount-campaign.php:67, ../includes/campaigns/types/class-volume-discount-campaign.php:87, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:125, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:105, ../includes/integrations/legacy/class-normal-legacy-compatibility.php:115, ../includes/integrations/legacy/class-volume-legacy-compatibility.php:105, ../includes/templates/components/mix-match-summary-bar.php:17, ../includes/templates/template-data/class-normal-discount-template-data.php:328, ../includes/templates/template-data/class-volume-discount-template-data.php:83, ../includes/templates/campaigns/normal-discount/template1.php:21, ../includes/templates/campaigns/volume-discount/template1.php:37, ../includes/templates/campaigns/frequently-bought-together/components/fbt-footer.php:28, ../includes/templates/campaigns/normal-discount/components/product-card.php:21
 msgid "Add to Cart"
 msgstr ""
 
-#: ../includes/services/class-campaign-service.php:561, ../includes/campaigns/types/class-bundle-product-campaign.php:47, ../includes/campaigns/types/class-mix-match-product-campaign.php:69, ../includes/campaigns/types/class-normal-discount-campaign.php:69, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:128, ../includes/templates/template-data/class-normal-discount-template-data.php:37, ../includes/templates/campaigns/volume-discount/template1.php:31, ../includes/templates/campaigns/volume-discount/template1.php:32, ../includes/templates/campaigns/volume-discount/components/tier-card.php:20
+#: ../includes/services/class-campaign-service.php:561, ../includes/campaigns/types/class-bundle-product-campaign.php:47, ../includes/campaigns/types/class-mix-match-product-campaign.php:69, ../includes/campaigns/types/class-normal-discount-campaign.php:69, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:128, ../includes/templates/template-data/class-normal-discount-template-data.php:38, ../includes/templates/campaigns/volume-discount/template1.php:31, ../includes/templates/campaigns/volume-discount/template1.php:32, ../includes/templates/campaigns/volume-discount/components/tier-card.php:20
 msgid "Free Shipping"
 msgstr ""
 
-#: ../includes/services/class-campaign-service.php:562, ../includes/templates/template-data/class-normal-discount-template-data.php:42, ../includes/templates/template-data/class-volume-discount-template-data.php:60
+#: ../includes/services/class-campaign-service.php:562, ../includes/templates/template-data/class-normal-discount-template-data.php:43, ../includes/templates/template-data/class-volume-discount-template-data.php:60
 msgid "Offer expires in"
 msgstr ""
 
@@ -2472,7 +2477,6 @@ msgid "This bundle is already linked to a product."
 msgstr ""
 
 #. translators: %d: campaign ID.
-#. translators: %d: campaign ID.
 #: ../includes/services/class-wow-bundle-link-service.php:148, ../includes/campaigns/types/class-bundle-product-campaign.php:205
 msgid "Bundle Product #%d"
 msgstr ""
@@ -2521,7 +2525,6 @@ msgstr ""
 msgid "Only a Wow Bundle can be linked to a product."
 msgstr ""
 
-#. translators: %d: campaign ID.
 #. translators: %d: campaign ID.
 #: ../includes/services/class-wow-mix-match-link-service.php:86, ../includes/campaigns/types/class-mix-match-product-campaign.php:662
 msgid "Mix Match Product #%d"
@@ -2683,7 +2686,7 @@ msgstr ""
 msgid "{discount_value} OFF"
 msgstr ""
 
-#: ../includes/utils/class-frontend-scripts.php:379, ../includes/templates/components/item-row.php:168, ../includes/templates/components/mix-match-product-row.php:208, ../includes/templates/template-data/class-bundle-product-template-data.php:684, ../includes/templates/template-data/class-mix-match-product-template-data.php:521
+#: ../includes/utils/class-frontend-scripts.php:379, ../includes/templates/components/item-row.php:158, ../includes/templates/components/mix-match-product-row.php:208, ../includes/templates/template-data/class-bundle-product-template-data.php:695, ../includes/templates/template-data/class-mix-match-product-template-data.php:522
 msgid "— Select —"
 msgstr ""
 
@@ -2707,9 +2710,36 @@ msgid "Save %s%%"
 msgstr ""
 
 #. translators: 1: currency symbol, 2: amount saved
-#. translators: 1: currency symbol, 2: amount saved
 #: ../includes/utils/class-product-utility.php:496, ../includes/utils/class-product-utility.php:504
 msgid "Save %1$s%2$s"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:51, ../includes/utils/class-promo-campaigns.php:61
+msgid "– Unlock All Premium Features & Save Up to"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:52
+msgid "50% Off"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:53, ../includes/utils/class-promo-campaigns.php:63
+msgid "Upgrade Now"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:62
+msgid "40% Off"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:90
+msgid "Holiday Sales: Upgrade to WowRevenue Pro and save up to 50% off"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:107
+msgid "Upgrade to Pro - Up to 50% Off"
+msgstr ""
+
+#: ../includes/utils/class-promo-campaigns.php:113
+msgid "Upgrade to Pro - Up to 40% Off"
 msgstr ""
 
 #: ../includes/utils/class-revenue-options.php:130
@@ -2744,7 +2774,7 @@ msgstr ""
 msgid "Recommended Add-ons"
 msgstr ""
 
-#: ../includes/campaigns/types/class-bundle-product-campaign.php:55, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1688, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:131, ../includes/campaigns/types/class-mix-match-product-campaign.php:77, ../includes/campaigns/types/class-normal-discount-campaign.php:74, ../includes/templates/template-data/class-bundle-product-template-data.php:111, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:104, ../includes/templates/template-data/class-frequently-bought-together-template-data.php:143, ../includes/templates/template-data/class-mix-match-product-template-data.php:96
+#: ../includes/campaigns/types/class-bundle-product-campaign.php:55, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1688, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:131, ../includes/campaigns/types/class-mix-match-product-campaign.php:77, ../includes/campaigns/types/class-normal-discount-campaign.php:74, ../includes/templates/template-data/class-bundle-product-template-data.php:112, ../includes/templates/template-data/class-buy-x-get-y-template-data.php:104, ../includes/templates/template-data/class-frequently-bought-together-template-data.php:144, ../includes/templates/template-data/class-mix-match-product-template-data.php:96
 msgid "Hurry up! Offer ends in:"
 msgstr ""
 
@@ -2804,7 +2834,7 @@ msgstr ""
 msgid "Get {discount_value} OFF"
 msgstr ""
 
-#: ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1682, ../includes/templates/template-data/class-frequently-bought-together-template-data.php:151
+#: ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1682, ../includes/templates/template-data/class-frequently-bought-together-template-data.php:152
 msgid "Total Price"
 msgstr ""
 
@@ -3319,7 +3349,7 @@ msgstr ""
 
 #. translators: %s: bundle name.
 #. translators: %s: mix match product name.
-#: ../includes/products/wow-bundle/class-wow-bundle-cart.php:803, ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:706
+#: ../includes/products/wow-bundle/class-wow-bundle-cart.php:803, ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:733
 msgid "&quot;%s&quot; cannot be added to your cart because one of its products is unavailable."
 msgstr ""
 
@@ -3332,7 +3362,7 @@ msgid "Visible to store managers only: this product has no price yet because it 
 msgstr ""
 
 #. translators: %s: comma-separated product names.
-#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:492
+#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:491
 msgid "Choose an option for every item in this bundle: %s."
 msgstr ""
 
@@ -3351,8 +3381,13 @@ msgid "From: %s"
 msgstr ""
 
 #. translators: 1: mix match product name, 2: chosen product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:565
+#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:588
 msgid "&quot;%1$s&quot; cannot be added to your cart because &quot;%2$s&quot; is unavailable in the quantity you chose."
+msgstr ""
+
+#. translators: 1: mix match product URL, 2: mix match product name.
+#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:806
+msgid "Please choose your items by visiting <a href=\"%1$s\" title=\"%2$s\">%2$s</a>."
 msgstr ""
 
 #: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:128, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:202
@@ -3367,45 +3402,45 @@ msgstr ""
 msgid "This offer is not available."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:623
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:624
 msgid "Choose valid product quantities for this mix."
 msgstr ""
 
 #. translators: 1: comma-separated attribute names, e.g. "Size, Colour". 2: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:935
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:936
 msgid "Choose %1$s for %2$s before adding this mix."
 msgstr ""
 
 #. translators: %s: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:949
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:950
 msgid "%s is not available to add right now."
 msgstr ""
 
 #. translators: %s: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:961
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:962
 msgid "%s is currently out of stock and cannot be added."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:973
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:974
 msgid "Choose at least one product to build this mix."
 msgstr ""
 
 #. translators: %d: maximum item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:991
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:992
 msgid "Choose at most %d items to build this mix."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:994
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:995
 msgid "One of your sections holds more items than it allows. Remove a few and try again."
 msgstr ""
 
 #. translators: %d: exact item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1007
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1008
 msgid "Choose exactly %d items to build this mix."
 msgstr ""
 
 #. translators: %d: minimum item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1009
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1010
 msgid "Choose at least %d items to build this mix."
 msgstr ""
 
@@ -3426,7 +3461,7 @@ msgstr ""
 msgid "Tier"
 msgstr ""
 
-#: ../includes/templates/components/mix-match-product-row.php:197, ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:153
+#: ../includes/templates/components/mix-match-product-row.php:197, ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:154
 msgid "Out of stock"
 msgstr ""
 
@@ -3521,22 +3556,22 @@ msgid "Only {stock_number} left - restock uncertain!❗"
 msgstr ""
 
 #. translators: %s: product name.
-#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:96
+#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:97
 msgid "Add %s to this bundle"
 msgstr ""
 
 #. translators: %s: formatted price.
-#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:141
+#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:142
 msgid "From %s"
 msgstr ""
 
 #. translators: %d: position of this unit within the constituent.
-#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:173
+#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:174
 msgid "Item %d"
 msgstr ""
 
 #. translators: 1: attribute names, e.g. "Size" or "Color, Size". 2: product name.
-#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:235
+#: ../includes/templates/campaigns/bundle-product/components/bundle-product-item-row.php:236
 msgid "Choose %1$s for %2$s to add this bundle."
 msgstr ""
 

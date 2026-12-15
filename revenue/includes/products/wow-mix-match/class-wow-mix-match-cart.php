@@ -9,6 +9,7 @@ namespace Revenue\Includes\Products\Wow_Mix_Match;
 
 use Revenue\Includes\Products\Product_Type_Registrar;
 use Revenue\Includes\Products\Wow_Bundle\Wow_Bundle_Cart;
+use Revenue\Includes\Products\Wow_Bundle\Wow_Bundle_Cart_Display;
 use Revenue\Includes\Templates\Template_Data\Mix_Match_Product_Template_Data;
 
 defined( 'ABSPATH' ) || exit;
@@ -81,6 +82,15 @@ class Wow_Mix_Match_Cart {
 	const ITEM_TYPE = 'mix_match_item';
 
 	/**
+	 * Order-again cart item data key marking a past mix match line, `parent` or `child`.
+	 *
+	 * Order again rebuilds the cart without `add_to_cart()`, so the mix cannot be rebuilt from it.
+	 *
+	 * @var string
+	 */
+	const ORDER_AGAIN_KEY = 'revx_mix_match_order_again';
+
+	/**
 	 * Re-entrancy guard: each child `add_to_cart()` re-raises `woocommerce_add_to_cart`.
 	 *
 	 * @var bool
@@ -97,6 +107,8 @@ class Wow_Mix_Match_Cart {
 		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'validate_add_to_cart' ), 10, 6 );
 		add_action( 'woocommerce_add_to_cart', array( __CLASS__, 'cascade_children' ), 9, 6 );
 		add_action( 'woocommerce_add_to_cart', array( __CLASS__, 'count_campaign_add' ), 100 );
+		add_filter( 'woocommerce_order_again_cart_item_data', array( __CLASS__, 'mark_order_again_item' ), 10, 2 );
+		add_filter( 'wc_ppcp_is_product_section_disabled', array( __CLASS__, 'disable_paypal_product_buttons' ), 10, 2 );
 	}
 
 	/**
@@ -495,10 +507,12 @@ class Wow_Mix_Match_Cart {
 	}
 
 	/**
-	 * Refuse the whole mix when a chosen item cannot be supplied in the quantity asked for.
+	 * Refuse a mix with no chosen items, or one whose chosen item cannot be supplied in the quantity asked for.
 	 *
-	 * Otherwise children fail in `cascade_children()` after the parent was added at full price.
-	 * Gifts are not validated: an unsupplied gift costs the customer nothing.
+	 * Only the product page form stamps a selection, so a request with none (Store API, AJAX add to cart,
+	 * express payment buttons) would sell an empty mix at full price. A past order's mix match lines are
+	 * refused on order again, see `mark_order_again_item()`. Otherwise children fail in `cascade_children()`
+	 * after the parent was added at full price. Gifts are not validated: an unsupplied gift costs the customer nothing.
 	 *
 	 * @param bool  $passed         Whether validation has passed so far.
 	 * @param int   $product_id     Product being added.
@@ -514,19 +528,28 @@ class Wow_Mix_Match_Cart {
 			return $passed;
 		}
 
+		$order_again = is_array( $cart_item_data ) ? (string) ( $cart_item_data[ self::ORDER_AGAIN_KEY ] ?? '' ) : '';
+
+		// A chosen item of a past mix: re-added alone it would be charged at full price.
+		if ( 'child' === $order_again ) {
+			return false;
+		}
+
 		$product = wc_get_product( $product_id );
 
 		if ( ! $product instanceof \WC_Product || ! $product->is_type( Product_Type_Registrar::MIX_MATCH_PRODUCT_TYPE ) ) {
 			return $passed;
 		}
 
-		$lines = self::get_mix_match_lines(
+		$lines = 'parent' === $order_again ? array() : self::get_mix_match_lines(
 			(int) $product->get_id(),
 			(array) ( $cart_item_data[ self::SELECTION_KEY ] ?? array() )
 		);
 
 		if ( empty( $lines ) ) {
-			return $passed;
+			self::add_choose_items_notice( $product );
+
+			return false;
 		}
 
 		$parent_quantity = max( 1, (int) $quantity );
@@ -629,7 +652,15 @@ class Wow_Mix_Match_Cart {
 
 		$selection = (array) ( $parent[ self::SELECTION_KEY ] ?? array() );
 		$lines     = self::get_mix_match_lines( (int) $product->get_id(), $selection );
-		$lines     = array_merge(
+
+		// Callers of `add_to_cart()` that skip the validation filter (express payment buttons) send no selection.
+		if ( empty( $lines ) ) {
+			self::withdraw_empty_mix( $cart, $cart_item_key, $quantity, $product );
+
+			return;
+		}
+
+		$lines = array_merge(
 			$lines,
 			self::get_gift_lines(
 				(int) $product->get_id(),
@@ -638,10 +669,6 @@ class Wow_Mix_Match_Cart {
 				(array) ( $parent[ self::GIFT_CHOICE_KEY ] ?? array() )
 			)
 		);
-
-		if ( empty( $lines ) ) {
-			return;
-		}
 
 		$parent_quantity = max( 1, (int) ( $parent['quantity'] ?? 1 ) );
 		$campaign_id     = (int) ( $parent['revx_campaign_id'] ?? 0 );
@@ -738,6 +765,108 @@ class Wow_Mix_Match_Cart {
 		if ( $product instanceof \WC_Product && $product->is_type( Product_Type_Registrar::MIX_MATCH_PRODUCT_TYPE ) ) {
 			revenue()->increment_campaign_add_to_cart_count( (int) $parent['revx_campaign_id'] );
 		}
+	}
+
+	/**
+	 * Take back a mix match that reached the cart with no chosen items.
+	 *
+	 * Only the quantity this request added is taken back, so a row that was already in the cart keeps its quantity.
+	 *
+	 * @param \WC_Cart    $cart          Cart.
+	 * @param string      $cart_item_key Cart item key of the row just added.
+	 * @param int|float   $quantity      Quantity this request added.
+	 * @param \WC_Product $product       Wow Mix Match product.
+	 * @return void
+	 */
+	private static function withdraw_empty_mix( \WC_Cart $cart, string $cart_item_key, $quantity, \WC_Product $product ) {
+
+		$remaining = wc_stock_amount( $cart->cart_contents[ $cart_item_key ]['quantity'] ?? 0 ) - wc_stock_amount( $quantity );
+
+		if ( $remaining > 0 ) {
+			$cart->cart_contents[ $cart_item_key ]['quantity'] = $remaining;
+		} else {
+			$cart->remove_cart_item( $cart_item_key );
+			unset( $cart->removed_cart_contents[ $cart_item_key ] );
+		}
+
+		self::add_choose_items_notice( $product );
+	}
+
+	/**
+	 * Ask the shopper to choose their items on the product page, worded like core's variable product notice.
+	 *
+	 * @param \WC_Product $product Wow Mix Match product.
+	 * @return void
+	 */
+	private static function add_choose_items_notice( \WC_Product $product ) {
+
+		wc_add_notice(
+			sprintf(
+				/* translators: 1: mix match product URL, 2: mix match product name. */
+				__( 'Please choose your items by visiting <a href="%1$s" title="%2$s">%2$s</a>.', 'revenue' ),
+				esc_url( $product->get_permalink() ),
+				esc_html( $product->get_name() )
+			),
+			'error'
+		);
+	}
+
+	/**
+	 * Mark a past order's mix match lines so order again refuses them.
+	 *
+	 * Order again writes the cart directly, without `add_to_cart()`, and the order keeps no selection. The
+	 * parent would come back empty at full price and each chosen item as a full-price product of its own,
+	 * so `validate_add_to_cart()` refuses both and asks the shopper to choose the items again.
+	 *
+	 * @param array          $cart_item_data Cart item data.
+	 * @param \WC_Order_Item $order_item     Order line item.
+	 * @return array
+	 */
+	public static function mark_order_again_item( $cart_item_data, $order_item ) {
+
+		if ( ! $order_item instanceof \WC_Order_Item_Product ) {
+			return $cart_item_data;
+		}
+
+		$product = $order_item->get_product();
+
+		if ( $product instanceof \WC_Product && $product->is_type( Product_Type_Registrar::MIX_MATCH_PRODUCT_TYPE ) ) {
+			$cart_item_data                          = (array) $cart_item_data;
+			$cart_item_data[ self::ORDER_AGAIN_KEY ] = 'parent';
+
+			return $cart_item_data;
+		}
+
+		$container = Wow_Bundle_Cart_Display::get_order_item_container( $order_item, $order_item->get_order() );
+		$parent    = $container instanceof \WC_Order_Item_Product ? $container->get_product() : null;
+
+		if ( $parent instanceof \WC_Product && $parent->is_type( Product_Type_Registrar::MIX_MATCH_PRODUCT_TYPE ) ) {
+			$cart_item_data                          = (array) $cart_item_data;
+			$cart_item_data[ self::ORDER_AGAIN_KEY ] = 'child';
+		}
+
+		return $cart_item_data;
+	}
+
+	/**
+	 * Hide PayPal for WooCommerce (Payment Plugins) buttons on a Wow Mix Match product page.
+	 *
+	 * Those buttons add the product without the chosen items, so they cannot buy a mix.
+	 * Cart and checkout buttons are unaffected: they pay for a cart the product page already built.
+	 *
+	 * @param bool                          $disabled Whether the product page buttons are disabled.
+	 * @param int|string|\WC_Product|object $product  Product, or its ID.
+	 * @return bool
+	 */
+	public static function disable_paypal_product_buttons( $disabled, $product ) {
+
+		if ( $disabled || ! function_exists( 'wc_get_product' ) ) {
+			return $disabled;
+		}
+
+		$product = wc_get_product( $product );
+
+		return $product instanceof \WC_Product && $product->is_type( Product_Type_Registrar::MIX_MATCH_PRODUCT_TYPE );
 	}
 
 	/**
