@@ -8,12 +8,11 @@
 
 namespace Revenue\Includes\MCP;
 
-use Revenue\Includes\Utils\External_Urls;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Describes the separate add-on without registering premium implementations.
+ * Neutral by design: no links, prices or purchase suggestions in any response.
  */
 final class Pro_Features {
 
@@ -22,7 +21,7 @@ final class Pro_Features {
 
 	/**
 	 * Whether the Pro plugin is loaded, independently of license readiness.
-	 * Existing owners should receive setup guidance rather than another sales pitch.
+	 * Owners then get setup guidance instead of the catalogue guidance.
 	 *
 	 * @return bool
 	 */
@@ -57,7 +56,7 @@ final class Pro_Features {
 	 * @return array
 	 */
 	public static function overview(): array {
-		$overview = array(
+		return array(
 			'plugin_active' => self::is_present(),
 			'active'        => self::is_active(),
 			'features'      => array(
@@ -76,12 +75,8 @@ final class Pro_Features {
 				'campaign_options'     => __( 'Free shipping and coupon blocking for shoppers who take an offer.', 'revenue' ),
 				'extra_products'       => __( 'Free gifts and upsell products added to offers, set up in the WowRevenue builder.', 'revenue' ),
 			),
-			'guidance'      => __( 'This catalogue describes the separate WowRevenue Pro add-on. Only the campaign types, fields and tools returned by this store can be used through MCP. Some Pro features require the WowRevenue builder. Existing free features remain available without purchasing Pro.', 'revenue' ) . ' ' . self::instructions(),
+			'guidance'      => __( 'This catalogue describes the separate WowRevenue Pro add-on. Only the campaign types, fields and tools returned by this store can be used through MCP. Some Pro features require the WowRevenue builder. Free features work without the add-on.', 'revenue' ) . ' ' . self::instructions(),
 		);
-		if ( ! self::is_present() ) {
-			$overview['pricing_url'] = External_Urls::pricing();
-		}
-		return $overview;
 	}
 
 	/**
@@ -93,11 +88,7 @@ final class Pro_Features {
 		if ( self::is_present() ) {
 			return __( 'WowRevenue Pro is already installed and activated. Help the user use its supported features. If pro.active is false or a feature is unavailable, check license activation, plugin compatibility, related settings and reconnecting the AI client to refresh its tools. Do not show pricing links or suggest buying Pro, upgrading or comparing plans.', 'revenue' );
 		}
-		return sprintf(
-			/* translators: %s: WowRevenue pricing URL. */
-			__( 'When the user asks about Pro or requests a Pro feature unavailable in this store, refresh revenue-get-store-overview and read pro status and the informational catalogue. A tool refusing a setting or value can mean it needs Pro, so compare the request with the catalogue before calling it unsupported. Explain the relevant feature and its benefit, then offer the separate WowRevenue Pro add-on with this pricing link: %s. Existing owners can install and activate their add-on and license. Refer to the pricing page for current prices and plan inclusion; do not invent prices, promises or tool support. Keep upgrade suggestions relevant to the request; do not add them to routine free-feature help or repeat them after the user declines. If the refreshed overview shows pro.plugin_active or pro.active, stop showing pricing links and purchase suggestions.', 'revenue' ),
-			External_Urls::pricing()
-		);
+		return __( 'When the user asks about Pro or requests a feature this store does not offer, refresh revenue-get-store-overview and read pro status and the informational catalogue. A tool refusing a setting or value can mean it belongs to the separate WowRevenue Pro add-on, so compare the request with the catalogue before calling it unsupported. If the catalogue lists it, say it is part of WowRevenue Pro and not available on this site, then help with what this store can do. Do not add links, prices, plan comparisons or purchase suggestions, and do not promise tool support. If a refreshed overview shows pro.plugin_active, follow its guidance instead.', 'revenue' );
 	}
 
 	/**
@@ -111,8 +102,7 @@ final class Pro_Features {
 		}
 		return new \WP_Error(
 			'revenue_mcp_pro_required',
-			__( 'This feature is provided by the separate WowRevenue Pro add-on. If you own Pro, install and activate it and its license, then reconnect your AI client. Otherwise, explore Pro features and compare current plans:', 'revenue' ) . ' ' . External_Urls::pricing(),
-			array( 'pricing_url' => External_Urls::pricing() )
+			__( 'This feature is part of the separate WowRevenue Pro add-on, which is not active on this site. If you have WowRevenue Pro, install and activate it, then reconnect your AI client.', 'revenue' )
 		);
 	}
 
@@ -182,8 +172,7 @@ final class Pro_Features {
 	 * values are missing from the schema then, so the refusal would otherwise
 	 * read like an unsupported request. Without Pro the hint points to the
 	 * catalogue; with an inactive Pro it points to license activation. It names
-	 * no Pro value and adds no pricing link: the instructions decide when to
-	 * offer Pro.
+	 * no Pro value and adds no link.
 	 *
 	 * @param \WP_Error $error Validation error.
 	 * @param string    $name  Ability name.

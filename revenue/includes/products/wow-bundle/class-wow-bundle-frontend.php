@@ -58,6 +58,7 @@ class Wow_Bundle_Frontend {
 		add_action( 'woocommerce_' . Product_Type_Registrar::PRODUCT_TYPE . '_add_to_cart', array( __CLASS__, 'render_add_to_cart' ), 30 );
 		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'render_selection_fields' ) );
 		add_action( 'woocommerce_add_to_cart_handler_' . Product_Type_Registrar::PRODUCT_TYPE, array( __CLASS__, 'handle_add_to_cart' ) );
+		add_filter( 'wooaa_ignore_classes', array( __CLASS__, 'skip_wpc_ajax_add_to_cart' ) );
 		add_filter( 'woocommerce_product_single_add_to_cart_text', array( __CLASS__, 'single_add_to_cart_text' ), 10, 2 );
 		add_filter( 'woocommerce_product_is_in_stock', array( __CLASS__, 'filter_is_in_stock' ), 10, 2 );
 	}
@@ -303,6 +304,23 @@ class Wow_Bundle_Frontend {
 		if ( current_user_can( 'manage_woocommerce' ) ) {
 			echo '<p class="wow-bundle-unavailable-reason">' . esc_html__( 'Visible to store managers only: this product has no price yet because it is not linked to a bundle, or the bundle has not synced its price.', 'revenue' ) . '</p>';
 		}
+	}
+
+	/**
+	 * Keep WPC AJAX Add to Cart off the bundle button.
+	 *
+	 * Its request never reaches `handle_add_to_cart()`, so the chosen variations would be lost. Matched by the
+	 * selection fields, because a custom product template may not print the product type class.
+	 *
+	 * @param array $selectors Button selectors that plugin ignores.
+	 * @return array
+	 */
+	public static function skip_wpc_ajax_add_to_cart( $selectors ) {
+
+		$selectors   = (array) $selectors;
+		$selectors[] = 'form.cart:has([data-revx-role="bundle-selection-fields"]) .single_add_to_cart_button';
+
+		return $selectors;
 	}
 
 	/**

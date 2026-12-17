@@ -1,3 +1,9 @@
+= 3.2.2 – 17 December 2026 =
+* Improvement: Pro feature previews in the campaign builder point to their Preview button, open above or below it to fit the screen, show one at a time, and close when you open one of their links.
+* Improvement: Mix and Match passes each section's spend to extensions, so spending-based section discounts and gifts are priced the same in the preview and the cart.
+* Fix: Bundle and Mix and Match products keep the shopper's chosen items when WPC AJAX Add to Cart is active.
+* Fix: The Free Shipping preview in the Bundle, Buy X Get Y, Frequently Bought Together and Mix and Match Pro feature lists links to that campaign's documentation.
+
 = 3.2.1 – 14 December 2026 =
 * Improvement: Compatible with WordPress 7.2.
 * Improvement: Variation selectors in campaigns grey out options that are out of stock or unavailable, as WooCommerce does, and start from the product's default variation or the first one that can be bought.

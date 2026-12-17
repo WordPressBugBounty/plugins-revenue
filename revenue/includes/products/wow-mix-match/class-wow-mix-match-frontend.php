@@ -99,6 +99,7 @@ class Wow_Mix_Match_Frontend {
 		add_action( 'woocommerce_before_calculate_totals', array( __CLASS__, 'apply_computed_price' ), 20 );
 		add_action( 'wp_ajax_revenue_mix_match_price_preview', array( __CLASS__, 'ajax_price_preview' ) );
 		add_action( 'wp_ajax_nopriv_revenue_mix_match_price_preview', array( __CLASS__, 'ajax_price_preview' ) );
+		add_filter( 'wooaa_ignore_classes', array( __CLASS__, 'skip_wpc_ajax_add_to_cart' ) );
 	}
 
 	/**
@@ -285,6 +286,23 @@ class Wow_Mix_Match_Frontend {
 	}
 
 	/**
+	 * Keep WPC AJAX Add to Cart off the mix match button.
+	 *
+	 * Its request never reaches `handle_add_to_cart()`, so the chosen items would be lost. Matched by the
+	 * pool field, because a custom product template may not print the product type class.
+	 *
+	 * @param array $selectors Button selectors that plugin ignores.
+	 * @return array
+	 */
+	public static function skip_wpc_ajax_add_to_cart( $selectors ) {
+
+		$selectors   = (array) $selectors;
+		$selectors[] = 'form.cart:has([name="' . self::POOL_HASH_FIELD . '"]) .single_add_to_cart_button';
+
+		return $selectors;
+	}
+
+	/**
 	 * Handle the add-to-cart form POST.
 	 *
 	 * @param string|bool $url Redirect URL, or false.
@@ -347,6 +365,10 @@ class Wow_Mix_Match_Frontend {
 		);
 
 		$section_quantities = self::collapse_section_quantities( $selected );
+
+		if ( ! empty( $pricing['section_amounts'] ) ) {
+			$cart_item_data[ Wow_Mix_Match_Cart::SECTION_AMOUNT_KEY ] = $pricing['section_amounts'];
+		}
 
 		if ( ! empty( $section_quantities ) ) {
 			$cart_item_data[ self::SECTION_QTY_DATA_KEY ] = $section_quantities;
@@ -1093,8 +1115,9 @@ class Wow_Mix_Match_Frontend {
 			? $view_model['quantity_rule']
 			: Mix_Match_Product_Campaign::normalize_quantity_rule( array() );
 
-		$based_on   = (string) ( self::discount_rule( $view_model )['based_on'] ?? '' );
-		$thresholds = self::tier_thresholds( $view_model );
+		$discount_rule = self::discount_rule( $view_model );
+		$based_on      = (string) ( $discount_rule['based_on'] ?? '' );
+		$thresholds    = self::tier_thresholds( $view_model );
 
 		// A `fixed_quantity` rule with its own stage is the whole gate; the floor and sections are no alternate way in.
 		$is_fixed_global = 'fixed_quantity' === $based_on && ! empty( $thresholds );
@@ -1128,14 +1151,19 @@ class Wow_Mix_Match_Frontend {
 			}
 		}
 
-		$counts = self::collapse_section_quantities( $selected );
+		$is_amount = 'minimum_amount' === $based_on;
+		if ( $is_amount && null === Rules::section_pricing( (string) ( $discount_rule['type'] ?? '' ) ) ) {
+			return false;
+		}
+
+		$values = $is_amount ? self::section_amounts( $selected ) : self::collapse_section_quantities( $selected );
 
 		foreach ( (array) ( $view_model['sections'] ?? array() ) as $section ) {
 
-			$min = (int) ( $section['min'] ?? 0 );
+			$min = (float) ( $section['min'] ?? 0 );
 			$id  = (int) ( $section['id'] ?? 0 );
 
-			if ( Mix_Match_Product_Campaign::threshold_met( (int) ( $counts[ $id ] ?? 0 ), $min, $based_on ) ) {
+			if ( Mix_Match_Product_Campaign::threshold_met( $values[ $id ] ?? 0, $min, $based_on ) ) {
 				return true;
 			}
 		}
@@ -1263,6 +1291,26 @@ class Wow_Mix_Match_Frontend {
 	}
 
 	/**
+	 * Sum displayed prices before discounts, while section and variation IDs are still available.
+	 *
+	 * @param array $selected Resolved selection.
+	 * @return array<int, float>
+	 */
+	public static function section_amounts( array $selected ): array {
+		$amounts = array();
+		foreach ( $selected as $row ) {
+			$id = (int) ( $row['section_id'] ?? 0 );
+			if ( $id > 0 ) {
+				$amounts[ $id ] = ( $amounts[ $id ] ?? 0.0 ) + self::display_line_regular( $row['item'], (int) $row['quantity'] );
+			}
+		}
+		foreach ( $amounts as $id => $amount ) {
+			$amounts[ $id ] = round( $amount, wc_get_price_decimals() );
+		}
+		return $amounts;
+	}
+
+	/**
 	 * One line's pre-discount price on the displayed tax basis.
 	 *
 	 * Priced as a whole line, not unit by unit, so per-unit rounding (12.384 to 12.38) never leaks into the sum.
@@ -1324,6 +1372,10 @@ class Wow_Mix_Match_Frontend {
 			$thresholds
 		);
 
+		if ( self::is_amount_based( self::discount_rule( $view_model ) ) ) {
+			return max( 1, (int) min( $candidates ) );
+		}
+
 		foreach ( (array) ( $view_model['sections'] ?? array() ) as $section ) {
 
 			$min = (int) ( $section['min'] ?? 0 );
@@ -1345,7 +1397,7 @@ class Wow_Mix_Match_Frontend {
 	 * @param array $selected   Resolved selection.
 	 * @param int   $product_id Product ID, to resolve the campaign's own settings.
 	 * @param array $view_model Mix match view model.
-	 * @return array{total_regular: float, total_offered: float, total_threshold: float}|null Null when nothing was selected.
+	 * @return array{total_regular: float, total_offered: float, total_threshold: float, section_amounts: array}|null Null when nothing was selected.
 	 */
 	private static function price_selection( array $selected, int $product_id, array $view_model ) {
 
@@ -1388,6 +1440,7 @@ class Wow_Mix_Match_Frontend {
 			'total_regular'   => max( 0.0, $total_regular ),
 			'total_offered'   => max( 0.0, $total_offered ),
 			'total_threshold' => max( 0.0, $total_threshold ),
+			'section_amounts' => null !== $section_pricing && self::is_amount_based( $discount_rule ) ? self::section_amounts( $selected ) : array(),
 		);
 	}
 

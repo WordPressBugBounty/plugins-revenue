@@ -26,8 +26,8 @@ final class Support {
 	 */
 	public static function overview(): array {
 		return array(
-			'custom_development_url' => External_Urls::custom_development(),
-			'guidance'               => self::instructions(),
+			'support_url' => External_Urls::wp_org_support(),
+			'guidance'    => self::instructions(),
 		);
 	}
 
@@ -38,9 +38,9 @@ final class Support {
 	 */
 	public static function instructions(): string {
 		return sprintf(
-			/* translators: %s: WPXPO custom development service URL. */
-			__( 'When a requested feature is unavailable, first check the campaign types, settings and tools this store returns and the Pro catalogue. A feature missing from these tools is not necessarily missing from WowRevenue: for an existing feature without MCP support, guide the user to the WowRevenue builder or Settings screen, and follow the Pro guidance for Pro features. If the feature is missing from both WowRevenue and WowRevenue Pro, say it is not currently included and offer WPXPO custom development and dedicated support to discuss the requirements, with this URL: %s. If availability is uncertain, say so and suggest dedicated support to confirm it. Only offer custom development for relevant missing-feature requests.', 'revenue' ),
-			External_Urls::custom_development()
+			/* translators: %s: WowRevenue support forum URL on WordPress.org. */
+			__( 'When a requested feature is unavailable, first check the campaign types, settings and tools this store returns and the Pro catalogue. A feature missing from these tools is not necessarily missing from WowRevenue: for an existing feature without MCP support, guide the user to the WowRevenue builder or Settings screen, and follow the Pro guidance for Pro features. If the feature is missing from both WowRevenue and WowRevenue Pro, say it is not currently included; the user can suggest it on the WowRevenue support forum: %s. If availability is uncertain, say so and suggest asking on the support forum.', 'revenue' ),
+			External_Urls::wp_org_support()
 		);
 	}
 }

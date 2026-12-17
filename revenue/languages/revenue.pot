@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: WowRevenue <support@wowrevenue.com>\n"
 "Last-Translator: WowRevenue <support@wowrevenue.com>\n"
-"POT-Creation-Date: 2026-12-14 12:13+0000\n"
+"POT-Creation-Date: 2026-12-17 08:18+0000\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/revenue\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -1936,88 +1936,87 @@ msgstr ""
 msgid "The app asked to send you back to an address it did not register, so the sign-in was stopped."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:64
+#: ../includes/mcp/class-pro-features.php:63
 msgid "Show shoppers the remaining spend needed for free shipping."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:65
+#: ../includes/mcp/class-pro-features.php:64
 msgid "Reward cart spending milestones with shipping, discounts or gifts."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:66
+#: ../includes/mcp/class-pro-features.php:65
 msgid "Show stock availability and low-stock messages."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:67
+#: ../includes/mcp/class-pro-features.php:66
 msgid "Show the time remaining until a sale ends."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:68
+#: ../includes/mcp/class-pro-features.php:67
 msgid "Offer a checkout discount for repeating the cart quantity."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:69
+#: ../includes/mcp/class-pro-features.php:68
 msgid "Encourage repeat purchases with a coupon for the next order."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:70
+#: ../includes/mcp/class-pro-features.php:69
 msgid "Show campaigns on every product or on whole product categories, instead of only on chosen products."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:71
+#: ../includes/mcp/class-pro-features.php:70
 msgid "Fixed price and fixed amount discounts besides percentage and free ones, and a separate discount for each offer product."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:72
+#: ../includes/mcp/class-pro-features.php:71
 msgid "Buy X get Y and mixed volume discount tiers, with tier badges."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:73
+#: ../includes/mcp/class-pro-features.php:72
 msgid "Frequently bought together suggestions picked from cross-sells, upsells, related products and past orders, and rules that require or discount the viewed product."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:74
+#: ../includes/mcp/class-pro-features.php:73
 msgid "Tiered and per-section discount rules for mix and match products."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:75
+#: ../includes/mcp/class-pro-features.php:74
 msgid "More layouts such as grid and mixed volume templates, popup display, a checkout position before the order button, and quantity selectors on offers."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:76
+#: ../includes/mcp/class-pro-features.php:75
 msgid "Free shipping and coupon blocking for shoppers who take an offer."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:77
+#: ../includes/mcp/class-pro-features.php:76
 msgid "Free gifts and upsell products added to offers, set up in the WowRevenue builder."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:79
-msgid "This catalogue describes the separate WowRevenue Pro add-on. Only the campaign types, fields and tools returned by this store can be used through MCP. Some Pro features require the WowRevenue builder. Existing free features remain available without purchasing Pro."
+#: ../includes/mcp/class-pro-features.php:78
+msgid "This catalogue describes the separate WowRevenue Pro add-on. Only the campaign types, fields and tools returned by this store can be used through MCP. Some Pro features require the WowRevenue builder. Free features work without the add-on."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:94
+#: ../includes/mcp/class-pro-features.php:89
 msgid "WowRevenue Pro is already installed and activated. Help the user use its supported features. If pro.active is false or a feature is unavailable, check license activation, plugin compatibility, related settings and reconnecting the AI client to refresh its tools. Do not show pricing links or suggest buying Pro, upgrading or comparing plans."
 msgstr ""
 
-#. translators: %s: WowRevenue pricing URL.
-#: ../includes/mcp/class-pro-features.php:98
-msgid "When the user asks about Pro or requests a Pro feature unavailable in this store, refresh revenue-get-store-overview and read pro status and the informational catalogue. A tool refusing a setting or value can mean it needs Pro, so compare the request with the catalogue before calling it unsupported. Explain the relevant feature and its benefit, then offer the separate WowRevenue Pro add-on with this pricing link: %s. Existing owners can install and activate their add-on and license. Refer to the pricing page for current prices and plan inclusion; do not invent prices, promises or tool support. Keep upgrade suggestions relevant to the request; do not add them to routine free-feature help or repeat them after the user declines. If the refreshed overview shows pro.plugin_active or pro.active, stop showing pricing links and purchase suggestions."
+#: ../includes/mcp/class-pro-features.php:91
+msgid "When the user asks about Pro or requests a feature this store does not offer, refresh revenue-get-store-overview and read pro status and the informational catalogue. A tool refusing a setting or value can mean it belongs to the separate WowRevenue Pro add-on, so compare the request with the catalogue before calling it unsupported. If the catalogue lists it, say it is part of WowRevenue Pro and not available on this site, then help with what this store can do. Do not add links, prices, plan comparisons or purchase suggestions, and do not promise tool support. If a refreshed overview shows pro.plugin_active, follow its guidance instead."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:110
+#: ../includes/mcp/class-pro-features.php:101
 msgid "WowRevenue Pro is activated, but this feature is unavailable through the current tools. Check license activation, plugin compatibility and related settings, then reconnect your AI client. Use the WowRevenue builder for features without MCP support."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:114
-msgid "This feature is provided by the separate WowRevenue Pro add-on. If you own Pro, install and activate it and its license, then reconnect your AI client. Otherwise, explore Pro features and compare current plans:"
+#: ../includes/mcp/class-pro-features.php:105
+msgid "This feature is part of the separate WowRevenue Pro add-on, which is not active on this site. If you have WowRevenue Pro, install and activate it, then reconnect your AI client."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:197
+#: ../includes/mcp/class-pro-features.php:186
 msgid "WowRevenue Pro is installed but not active, so its settings and values are unavailable: check license activation and plugin compatibility, then reconnect your AI client."
 msgstr ""
 
-#: ../includes/mcp/class-pro-features.php:198
+#: ../includes/mcp/class-pro-features.php:187
 msgid "Some settings and values need the separate WowRevenue Pro add-on: compare the request with pro.features from revenue-get-store-overview before telling the user it is not supported."
 msgstr ""
 
@@ -2109,9 +2108,9 @@ msgstr ""
 msgid "These settings can only be changed on the Settings screen."
 msgstr ""
 
-#. translators: %s: WPXPO custom development service URL.
+#. translators: %s: WowRevenue support forum URL on WordPress.org.
 #: ../includes/mcp/class-support.php:42
-msgid "When a requested feature is unavailable, first check the campaign types, settings and tools this store returns and the Pro catalogue. A feature missing from these tools is not necessarily missing from WowRevenue: for an existing feature without MCP support, guide the user to the WowRevenue builder or Settings screen, and follow the Pro guidance for Pro features. If the feature is missing from both WowRevenue and WowRevenue Pro, say it is not currently included and offer WPXPO custom development and dedicated support to discuss the requirements, with this URL: %s. If availability is uncertain, say so and suggest dedicated support to confirm it. Only offer custom development for relevant missing-feature requests."
+msgid "When a requested feature is unavailable, first check the campaign types, settings and tools this store returns and the Pro catalogue. A feature missing from these tools is not necessarily missing from WowRevenue: for an existing feature without MCP support, guide the user to the WowRevenue builder or Settings screen, and follow the Pro guidance for Pro features. If the feature is missing from both WowRevenue and WowRevenue Pro, say it is not currently included; the user can suggest it on the WowRevenue support forum: %s. If availability is uncertain, say so and suggest asking on the support forum."
 msgstr ""
 
 #: ../includes/products/class-product-admin-panels.php:150
@@ -2526,7 +2525,7 @@ msgid "Only a Wow Bundle can be linked to a product."
 msgstr ""
 
 #. translators: %d: campaign ID.
-#: ../includes/services/class-wow-mix-match-link-service.php:86, ../includes/campaigns/types/class-mix-match-product-campaign.php:662
+#: ../includes/services/class-wow-mix-match-link-service.php:86, ../includes/campaigns/types/class-mix-match-product-campaign.php:666
 msgid "Mix Match Product #%d"
 msgstr ""
 
@@ -2914,11 +2913,11 @@ msgstr ""
 msgid "Add at least two products to the pool before publishing this bundle."
 msgstr ""
 
-#: ../includes/campaigns/types/class-mix-match-product-campaign.php:337, ../includes/campaigns/types/class-mix-match-product-campaign.php:374
+#: ../includes/campaigns/types/class-mix-match-product-campaign.php:337, ../includes/campaigns/types/class-mix-match-product-campaign.php:377
 msgid "Add {qty} items"
 msgstr ""
 
-#: ../includes/campaigns/types/class-mix-match-product-campaign.php:338, ../includes/campaigns/types/class-mix-match-product-campaign.php:375, ../includes/templates/components/mix-match-section-row.php:72, ../includes/templates/components/mix-match-see-all.php:116, ../includes/templates/components/mix-match-see-all.php:112, ../includes/templates/campaigns/mix-match-product/template1.php:199
+#: ../includes/campaigns/types/class-mix-match-product-campaign.php:338, ../includes/campaigns/types/class-mix-match-product-campaign.php:378, ../includes/templates/components/mix-match-section-row.php:72, ../includes/templates/components/mix-match-see-all.php:116, ../includes/templates/components/mix-match-see-all.php:112, ../includes/templates/campaigns/mix-match-product/template1.php:199
 msgid "{selected_qty} added"
 msgstr ""
 
@@ -3349,20 +3348,20 @@ msgstr ""
 
 #. translators: %s: bundle name.
 #. translators: %s: mix match product name.
-#: ../includes/products/wow-bundle/class-wow-bundle-cart.php:803, ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:733
+#: ../includes/products/wow-bundle/class-wow-bundle-cart.php:803, ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:739
 msgid "&quot;%s&quot; cannot be added to your cart because one of its products is unavailable."
 msgstr ""
 
-#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:300
+#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:301
 msgid "This bundle is not available for purchase yet."
 msgstr ""
 
-#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:304
+#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:305
 msgid "Visible to store managers only: this product has no price yet because it is not linked to a bundle, or the bundle has not synced its price."
 msgstr ""
 
 #. translators: %s: comma-separated product names.
-#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:491
+#: ../includes/products/wow-bundle/class-wow-bundle-frontend.php:509
 msgid "Choose an option for every item in this bundle: %s."
 msgstr ""
 
@@ -3381,66 +3380,66 @@ msgid "From: %s"
 msgstr ""
 
 #. translators: 1: mix match product name, 2: chosen product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:588
+#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:593
 msgid "&quot;%1$s&quot; cannot be added to your cart because &quot;%2$s&quot; is unavailable in the quantity you chose."
 msgstr ""
 
 #. translators: 1: mix match product URL, 2: mix match product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:806
+#: ../includes/products/wow-mix-match/class-wow-mix-match-cart.php:812
 msgid "Please choose your items by visiting <a href=\"%1$s\" title=\"%2$s\">%2$s</a>."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:128, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:202
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:129, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:203
 msgid "This mix and match is not available for purchase yet."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:131, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:205
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:132, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:206
 msgid "Visible to store managers only: this mix and match has no price yet because it is not linked to a bundle, has an empty pool, or the bundle has not synced its price."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:404, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:411
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:426, ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:433
 msgid "This offer is not available."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:624
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:646
 msgid "Choose valid product quantities for this mix."
 msgstr ""
 
 #. translators: 1: comma-separated attribute names, e.g. "Size, Colour". 2: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:936
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:958
 msgid "Choose %1$s for %2$s before adding this mix."
 msgstr ""
 
 #. translators: %s: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:950
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:972
 msgid "%s is not available to add right now."
 msgstr ""
 
 #. translators: %s: product name.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:962
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:984
 msgid "%s is currently out of stock and cannot be added."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:974
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:996
 msgid "Choose at least one product to build this mix."
 msgstr ""
 
 #. translators: %d: maximum item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:992
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1014
 msgid "Choose at most %d items to build this mix."
 msgstr ""
 
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:995
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1017
 msgid "One of your sections holds more items than it allows. Remove a few and try again."
 msgstr ""
 
 #. translators: %d: exact item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1008
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1030
 msgid "Choose exactly %d items to build this mix."
 msgstr ""
 
 #. translators: %d: minimum item count.
-#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1010
+#: ../includes/products/wow-mix-match/class-wow-mix-match-frontend.php:1032
 msgid "Choose at least %d items to build this mix."
 msgstr ""
 

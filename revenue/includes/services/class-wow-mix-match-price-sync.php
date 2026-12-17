@@ -423,7 +423,7 @@ class Wow_Mix_Match_Price_Sync {
 	 * @param int   $quantity Item count.
 	 * @return float
 	 */
-	private static function display_total( array $line, $quantity ) {
+	public static function display_total( array $line, $quantity ) {
 
 		$product = wc_tax_enabled() ? wc_get_product( (int) $line['tax_id'] ) : null;
 
@@ -470,10 +470,11 @@ class Wow_Mix_Match_Price_Sync {
 
 		$sections = array();
 
-		foreach ( Mix_Match_Product_Campaign::normalize_sections( $settings['sections'] ?? array() ) as $section ) {
+		foreach ( Mix_Match_Product_Campaign::normalize_sections( $settings['sections'] ?? array(), $settings['discount_rule']['based_on'] ?? '' ) as $section ) {
 
 			if ( ! empty( $section['products'] ) ) {
-				$sections[] = $section;
+				$section['based_on'] = $settings['discount_rule']['based_on'] ?? '';
+				$sections[]          = $section;
 			}
 		}
 

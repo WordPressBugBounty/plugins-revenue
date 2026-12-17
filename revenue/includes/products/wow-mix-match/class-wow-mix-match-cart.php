@@ -67,6 +67,9 @@ class Wow_Mix_Match_Cart {
 	 */
 	const SECTION_QTY_KEY = 'revx_mix_match_section_quantities';
 
+	/** Server-priced amounts before the selection is collapsed across sections. */
+	const SECTION_AMOUNT_KEY = 'revx_mix_match_section_amounts';
+
 	/**
 	 * Cart item data key carrying the variation the shopper picked on each gift row.
 	 *
@@ -270,9 +273,10 @@ class Wow_Mix_Match_Cart {
 	 * @param array $selection          Stamped selection.
 	 * @param array $section_quantities Per-section item counts.
 	 * @param array $gift_choices       Posted variation choices.
+	 * @param array $section_amounts    Pre-discount spend per section.
 	 * @return array
 	 */
-	public static function get_gift_lines( $product_id, $selection = array(), $section_quantities = array(), $gift_choices = array() ) {
+	public static function get_gift_lines( $product_id, $selection = array(), $section_quantities = array(), $gift_choices = array(), $section_amounts = array() ) {
 
 		return (array) apply_filters(
 			'revenue_wow_mix_match_gift_lines',
@@ -280,7 +284,8 @@ class Wow_Mix_Match_Cart {
 			$product_id,
 			$selection,
 			$section_quantities,
-			$gift_choices
+			$gift_choices,
+			$section_amounts
 		);
 	}
 
@@ -666,7 +671,8 @@ class Wow_Mix_Match_Cart {
 				(int) $product->get_id(),
 				$selection,
 				(array) ( $parent[ self::SECTION_QTY_KEY ] ?? array() ),
-				(array) ( $parent[ self::GIFT_CHOICE_KEY ] ?? array() )
+				(array) ( $parent[ self::GIFT_CHOICE_KEY ] ?? array() ),
+				(array) ( $parent[ self::SECTION_AMOUNT_KEY ] ?? array() )
 			)
 		);
 

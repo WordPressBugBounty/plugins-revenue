@@ -120,7 +120,7 @@ class Mix_Match_Product_Campaign extends Abstract_Campaign {
 		$settings['pricing_basis']       = Campaign_Pricing_Util::normalize_price_basis( $settings['pricing_basis'] ?? Campaign_Pricing_Util::PRICE_BASIS_ACTIVE_PRICE );
 		$settings['quantity_rule']       = self::normalize_quantity_rule( $settings['quantity_rule'] ?? array() );
 		$settings['discount_rule']       = self::normalize_discount_rule( $settings['discount_rule'] ?? array() );
-		$settings['sections']            = self::normalize_sections( $settings['sections'] ?? array() );
+		$settings['sections']            = self::normalize_sections( $settings['sections'] ?? array(), $settings['discount_rule']['based_on'] ?? '' );
 		$settings['pool_display']        = self::normalize_pool_display( $settings['pool_display'] ?? '', $settings['sections'] );
 
 		$args['campaign_settings'] = $settings;
@@ -347,10 +347,11 @@ class Mix_Match_Product_Campaign extends Abstract_Campaign {
 	 *
 	 * Twin of `normalizeSections()` in `use-mix-match-product-settings.js`. An empty list is valid.
 	 *
-	 * @param mixed $sections Raw `campaign_settings.sections`.
+	 * @param mixed  $sections Raw `campaign_settings.sections`.
+	 * @param string $based_on Threshold unit.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function normalize_sections( $sections ): array {
+	public static function normalize_sections( $sections, $based_on = '' ): array {
 
 		$helper     = Campaign_Data_Helper::instance();
 		$normalized = array();
@@ -361,7 +362,9 @@ class Mix_Match_Product_Campaign extends Abstract_Campaign {
 				continue;
 			}
 
-			$min = self::normalize_min( $section['min'] ?? 0 );
+			$min = 'minimum_amount' === $based_on
+				? self::normalize_amount( $section['min'] ?? 0, self::DEFAULT_MIN )
+				: self::normalize_min( $section['min'] ?? 0 );
 
 			$normalized[] = array(
 				'id'              => absint( $section['id'] ?? ( $index + 1 ) ),
@@ -564,13 +567,14 @@ class Mix_Match_Product_Campaign extends Abstract_Campaign {
 	/**
 	 * Re-attach the live product data each section's products and gift rows render with.
 	 *
-	 * @param mixed $sections Normalized `campaign_settings.sections`.
+	 * @param mixed  $sections Normalized `campaign_settings.sections`.
+	 * @param string $based_on Threshold unit.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function hydrate_sections( $sections ): array {
+	private static function hydrate_sections( $sections, $based_on ): array {
 
 		$helper   = Campaign_Data_Helper::instance();
-		$sections = self::normalize_sections( $sections );
+		$sections = self::normalize_sections( $sections, $based_on );
 
 		foreach ( $sections as &$section ) {
 			$section['products']      = $helper->hydrate_product_rows( (array) $section['products'], true );
@@ -608,7 +612,7 @@ class Mix_Match_Product_Campaign extends Abstract_Campaign {
 		$settings['pricing_basis']       = Campaign_Pricing_Util::normalize_price_basis( $settings['pricing_basis'] ?? Campaign_Pricing_Util::PRICE_BASIS_ACTIVE_PRICE );
 		$settings['quantity_rule']       = self::normalize_quantity_rule( $settings['quantity_rule'] ?? array() );
 		$settings['discount_rule']       = self::hydrate_discount_rule( $settings['discount_rule'] ?? array() );
-		$settings['sections']            = self::hydrate_sections( $settings['sections'] ?? array() );
+		$settings['sections']            = self::hydrate_sections( $settings['sections'] ?? array(), $settings['discount_rule']['based_on'] ?? '' );
 
 		// Whether the campaign still has a usable product; the builder blocks publishing on this.
 		$campaign['product_link'] = Wow_Bundle_Link_Service::get_product_link_state( absint( $campaign['id'] ?? 0 ) );

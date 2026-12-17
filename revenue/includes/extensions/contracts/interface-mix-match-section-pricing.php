@@ -35,7 +35,7 @@ interface Mix_Match_Section_Pricing {
 	 *
 	 * @param array              $view_model         View model.
 	 * @param array<string, int> $key_quantities     Items picked per pool key.
-	 * @param array              $section_quantities Stamped items per section id, empty when not stamped.
+	 * @param array              $section_quantities Stamped values per section ID in the rule unit, empty when not stamped.
 	 * @param string             $based_on           Rule unit.
 	 * @return array<int, array<string, mixed>>
 	 */
