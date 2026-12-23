@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 3.2.2
+Stable tag: 3.2.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -55,7 +55,7 @@ These features are not part of the free plugin. They become available with the W
 
 = Source code and build tools =
 
-Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.2.2 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
+Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.2.3 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
 
 = Translations =
 
@@ -120,20 +120,17 @@ Yes. Please use the plugin's support forum on WordPress.org.
 
 == Changelog ==
 
+= 3.2.3 – 23 December 2026 =
+* New: A "Pre-select product options" setting for campaigns with variable products. A product with only one variation shows its options as text instead of a dropdown.
+* Fix: WowRevenue no longer hides other plugins' admin notices. They show below the header, and below the campaign editor.
+* Fix: Layout issues on RTL sites, in the mobile campaign preview, in the Overview carousel, and on unknown admin pages, which showed blank.
+* Fix: Removed the extra gap below the admin bar.
+
 = 3.2.2 – 17 December 2026 =
 * Improvement: Pro feature previews in the campaign builder point to their Preview button, open above or below it to fit the screen, show one at a time, and close when you open one of their links.
 * Improvement: Mix and Match passes each section's spend to extensions, so spending-based section discounts and gifts are priced the same in the preview and the cart.
 * Fix: Bundle and Mix and Match products keep the shopper's chosen items when WPC AJAX Add to Cart is active.
 * Fix: The Free Shipping preview in the Bundle, Buy X Get Y, Frequently Bought Together and Mix and Match Pro feature lists links to that campaign's documentation.
 
-= 3.2.1 – 14 December 2026 =
-* Improvement: Compatible with WordPress 7.2.
-* Improvement: Variation selectors in campaigns grey out options that are out of stock or unavailable, as WooCommerce does, and start from the product's default variation or the first one that can be bought.
-* Improvement: The Pro features list in the campaign builder shows a preview of each feature, with a link to its documentation.
-* Improvement: Developers can adjust the Mix and Match price preview with the revenue_wow_mix_match_price_preview filter and listen for the revenue:mix-match-preview event.
-* Fix: Deleting campaigns from the Bundles list, the Overview and Legacy Campaigns no longer crashes the page on WordPress 7.2. The Legacy Campaigns ID filter, which crashed the same way, is removed.
-* Fix: Bundle variation prices match in the builder, on the product page and in the cart, every allowed variation is offered, and each bundle shows one row of variation selectors. Saved bundle prices are recalculated once after updating.
-* Fix: A Mix and Match product can no longer reach the cart without its chosen items, through express payment buttons, Order Again or other add-to-cart requests, where it was charged at full price. Shoppers are asked to choose their items on the product page.
-* Fix: Mix and Match price previews stay correct when the selection changes quickly or a page shows more than one Mix and Match campaign.
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/revenue/trunk/changelog.txt).

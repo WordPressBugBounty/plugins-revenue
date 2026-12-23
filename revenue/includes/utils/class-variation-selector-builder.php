@@ -353,9 +353,90 @@ class Variation_Selector_Builder {
 	}
 
 	/**
+	 * The "Pre-select product options" setting of the campaign being built. On by default.
+	 *
+	 * @var bool
+	 */
+	private static $preselect = true;
+
+	/**
+	 * Whether a campaign's variation choosers start on a selected option.
+	 *
+	 * A campaign saved before the setting existed has no value and keeps the pre-selected start.
+	 *
+	 * @param array $settings Campaign `campaign_settings`.
+	 * @return bool
+	 */
+	public static function is_preselect_enabled( array $settings ): bool {
+		return 'no' !== sanitize_key( (string) ( $settings['variation_preselect'] ?? 'yes' ) );
+	}
+
+	/**
+	 * Build a campaign's view model under its "Pre-select product options" setting.
+	 *
+	 * Every chooser built inside `$build` reads the setting through `apply_initial_selection()`,
+	 * so no builder has to pass it along. The previous value comes back afterwards.
+	 *
+	 * @param array    $campaign Campaign payload.
+	 * @param callable $build    Builds and returns the view model.
+	 * @return mixed What `$build` returns.
+	 */
+	public static function for_campaign( array $campaign, callable $build ) {
+		$previous        = self::$preselect;
+		self::$preselect = self::is_preselect_enabled( (array) ( $campaign['campaign_settings'] ?? array() ) );
+
+		try {
+			return $build();
+		} finally {
+			self::$preselect = $previous;
+		}
+	}
+
+	/**
+	 * Whether choosers built now start on a selected option.
+	 *
+	 * @return bool
+	 */
+	public static function is_preselecting(): bool {
+		return self::$preselect;
+	}
+
+	/**
+	 * The one variation a chooser offers, as text such as "Blue, Large". Empty when the shopper has a choice.
+	 *
+	 * Templates show this text in place of the dropdowns and keep the dropdowns hidden, so the variation id still reaches the cart.
+	 *
+	 * @param array $attributes Chooser attributes, each with `options` of `value`/`label` pairs or strings.
+	 * @return string
+	 */
+	public static function single_variation_label( array $attributes ): string {
+		$labels = array();
+
+		foreach ( $attributes as $attribute ) {
+			$options = array();
+			foreach ( (array) ( $attribute['options'] ?? array() ) as $option ) {
+				$value = is_array( $option ) ? (string) ( $option['value'] ?? '' ) : (string) $option;
+				if ( '' !== $value ) {
+					$options[] = is_array( $option ) ? (string) ( $option['label'] ?? $value ) : $value;
+				}
+			}
+
+			if ( 1 !== count( $options ) ) {
+				return '';
+			}
+
+			$labels[] = $options[0];
+		}
+
+		return implode( ', ', $labels );
+	}
+
+	/**
 	 * Fill each empty axis `value` with the chooser's starting selection.
 	 *
-	 * A value already set (a variation the campaign pinned) is kept and steers the pick.
+	 * A value already set (a variation the campaign pinned) is kept and steers the pick. With
+	 * "Pre-select product options" off, the shopper picks: only a pinned value or an axis with a
+	 * single option is filled, and every other axis stays empty so its placeholder shows.
 	 *
 	 * @param \WC_Product $variable   Variable product.
 	 * @param array       $attributes Axes (keyed or listed), each with `slug` or `name`, `options` and `value`.
@@ -363,6 +444,20 @@ class Variation_Selector_Builder {
 	 * @return array The axes with every empty `value` the selection covers filled in.
 	 */
 	public static function apply_initial_selection( \WC_Product $variable, array $attributes, array $variations ): array {
+		if ( ! self::$preselect ) {
+			$options = self::axis_option_values( $attributes );
+
+			foreach ( $attributes as $key => $attribute ) {
+				$slug = self::normalize_attribute_slug( (string) ( $attribute['slug'] ?? $attribute['name'] ?? $key ) );
+
+				if ( '' === (string) ( $attribute['value'] ?? '' ) && 1 === count( $options[ $slug ] ?? array() ) ) {
+					$attributes[ $key ]['value'] = $options[ $slug ][0];
+				}
+			}
+
+			return $attributes;
+		}
+
 		$slugs     = array();
 		$preferred = array();
 

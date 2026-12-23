@@ -478,7 +478,12 @@ class Bundle_Product_Template_Data {
 			return null;
 		}
 
-		self::$resolved[ $product_id ] = self::build( $campaign );
+		self::$resolved[ $product_id ] = Variation_Selector_Builder::for_campaign(
+			$campaign,
+			static function () use ( $campaign ) {
+				return self::build( $campaign );
+			}
+		);
 
 		return self::$resolved[ $product_id ];
 	}

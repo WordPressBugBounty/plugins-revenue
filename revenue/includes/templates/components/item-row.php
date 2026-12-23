@@ -125,7 +125,11 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 				</div>
 
 				<?php if ( $has_variations ) : ?>
-				<div class="rev-product-variation-wrapper" data-revx-role="<?php echo esc_attr( $variations_role ); ?>">
+					<?php $single_variation_label = \Revenue\Includes\Utils\Variation_Selector_Builder::single_variation_label( (array) $variation_attributes ); ?>
+					<?php if ( '' !== $single_variation_label ) : ?>
+						<div class="rev-product-variation-single"><?php echo esc_html( $single_variation_label ); ?></div>
+					<?php endif; ?>
+				<div class="rev-product-variation-wrapper"<?php echo '' !== $single_variation_label ? ' style="display: none;"' : ''; ?> data-revx-role="<?php echo esc_attr( $variations_role ); ?>">
 					<?php
 						$row_count = $quantity > 1 ? $quantity : 1;
 					for ( $row_index = 0; $row_index < $row_count; $row_index++ ) :
@@ -168,7 +172,7 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 									data-options="<?php echo esc_attr( wp_json_encode( $attr_options ) ); ?>"
 									<?php if ( $is_bp ) : ?>required<?php endif; ?>>
 									<?php
-									if ( $is_bp ) :
+									if ( $is_bp || '' === $attr_value ) :
 										?>
 										<option value=""><?php echo esc_html( $placeholder ); ?></option><?php endif; ?>
 									<?php foreach ( $attr_options as $option ) : ?>

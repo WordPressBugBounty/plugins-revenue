@@ -177,7 +177,12 @@ class Frequently_Bought_Together_Template_Data {
 		self::$forced_context_product_id = max( 0, $context_product_id );
 
 		try {
-			return self::build( $campaign );
+			return Variation_Selector_Builder::for_campaign(
+				$campaign,
+				static function () use ( $campaign ) {
+					return self::build( $campaign );
+				}
+			);
 		} finally {
 			self::$forced_context_product_id = 0;
 		}
@@ -745,8 +750,13 @@ class Frequently_Bought_Together_Template_Data {
 				)
 			);
 
-			if ( ! in_array( (string) ( $attributes[ $key ]['value'] ?? '' ), $option_values, true ) ) {
-				$attributes[ $key ]['value'] = (string) ( $option_values[0] ?? '' );
+			$current_value = (string) ( $attributes[ $key ]['value'] ?? '' );
+
+			// With "Pre-select product options" off, an unchosen axis stays empty unless one option is left.
+			if ( ! in_array( $current_value, $option_values, true ) ) {
+				$attributes[ $key ]['value'] = ( Variation_Selector_Builder::is_preselecting() || '' !== $current_value || 1 === count( $option_values ) )
+					? (string) ( $option_values[0] ?? '' )
+					: '';
 			}
 		}
 

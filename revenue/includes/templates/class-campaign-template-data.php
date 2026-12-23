@@ -14,6 +14,7 @@ use Revenue\Includes\Templates\Template_Data\Normal_Discount_Template_Data;
 use Revenue\Includes\Templates\Template_Data\Buy_X_Get_Y_Template_Data;
 use Revenue\Includes\Templates\Template_Data\Volume_Discount_Template_Data;
 use Revenue\Includes\Templates\Template_Data\Frequently_Bought_Together_Template_Data;
+use Revenue\Includes\Utils\Variation_Selector_Builder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +26,27 @@ class Campaign_Template_Data {
 	/**
 	 * Build a normalized template payload for a campaign.
 	 *
+	 * Built under the campaign's "Pre-select product options" setting.
+	 *
 	 * @param array $campaign Campaign payload.
 	 * @return array
 	 */
 	public static function build( array $campaign ): array {
+		return Variation_Selector_Builder::for_campaign(
+			$campaign,
+			static function () use ( $campaign ) {
+				return self::build_model( $campaign );
+			}
+		);
+	}
+
+	/**
+	 * Build the payload with the campaign type's builder.
+	 *
+	 * @param array $campaign Campaign payload.
+	 * @return array
+	 */
+	private static function build_model( array $campaign ): array {
 		// Design is site-wide: merge global design over the campaign values so
 		// every view model reflects the global configuration.
 		$campaign['design_settings'] = array_merge(

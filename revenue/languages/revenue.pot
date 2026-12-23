@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: WowRevenue <support@wowrevenue.com>\n"
 "Last-Translator: WowRevenue <support@wowrevenue.com>\n"
-"POT-Creation-Date: 2026-12-17 08:18+0000\n"
+"POT-Creation-Date: 2026-12-23 11:40+0000\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/revenue\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -2355,7 +2355,7 @@ msgstr ""
 msgid "Buy More, Save More"
 msgstr ""
 
-#: ../includes/services/class-campaign-service.php:560, ../includes/templates/class-campaign-template-data.php:156, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1680, ../includes/campaigns/types/class-normal-discount-campaign.php:67, ../includes/campaigns/types/class-volume-discount-campaign.php:87, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:125, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:105, ../includes/integrations/legacy/class-normal-legacy-compatibility.php:115, ../includes/integrations/legacy/class-volume-legacy-compatibility.php:105, ../includes/templates/components/mix-match-summary-bar.php:17, ../includes/templates/template-data/class-normal-discount-template-data.php:328, ../includes/templates/template-data/class-volume-discount-template-data.php:83, ../includes/templates/campaigns/normal-discount/template1.php:21, ../includes/templates/campaigns/volume-discount/template1.php:37, ../includes/templates/campaigns/frequently-bought-together/components/fbt-footer.php:28, ../includes/templates/campaigns/normal-discount/components/product-card.php:21
+#: ../includes/services/class-campaign-service.php:560, ../includes/templates/class-campaign-template-data.php:174, ../includes/campaigns/types/class-buy-x-get-y-campaign.php:1680, ../includes/campaigns/types/class-normal-discount-campaign.php:67, ../includes/campaigns/types/class-volume-discount-campaign.php:87, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:125, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:105, ../includes/integrations/legacy/class-normal-legacy-compatibility.php:115, ../includes/integrations/legacy/class-volume-legacy-compatibility.php:105, ../includes/templates/components/mix-match-summary-bar.php:17, ../includes/templates/template-data/class-normal-discount-template-data.php:328, ../includes/templates/template-data/class-volume-discount-template-data.php:83, ../includes/templates/campaigns/normal-discount/template1.php:21, ../includes/templates/campaigns/volume-discount/template1.php:37, ../includes/templates/campaigns/frequently-bought-together/components/fbt-footer.php:28, ../includes/templates/campaigns/normal-discount/components/product-card.php:21
 msgid "Add to Cart"
 msgstr ""
 
@@ -2545,15 +2545,15 @@ msgstr ""
 msgid "Only a Wow Mix Match can be linked to a product."
 msgstr ""
 
-#: ../includes/templates/class-campaign-template-data.php:146
+#: ../includes/templates/class-campaign-template-data.php:164
 msgid "Volume Discount"
 msgstr ""
 
-#: ../includes/templates/class-campaign-template-data.php:147, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:123
+#: ../includes/templates/class-campaign-template-data.php:165, ../includes/integrations/legacy/class-buy-x-get-y-legacy-compatibility.php:123
 msgid "Buy X Get Y"
 msgstr ""
 
-#: ../includes/templates/class-campaign-template-data.php:149, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:118, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:103
+#: ../includes/templates/class-campaign-template-data.php:167, ../includes/campaigns/types/class-frequently-bought-together-campaign.php:118, ../includes/integrations/legacy/class-frequently-bought-together-legacy-compatibility.php:103
 msgid "Frequently Bought Together"
 msgstr ""
 
@@ -2685,7 +2685,7 @@ msgstr ""
 msgid "{discount_value} OFF"
 msgstr ""
 
-#: ../includes/utils/class-frontend-scripts.php:379, ../includes/templates/components/item-row.php:158, ../includes/templates/components/mix-match-product-row.php:208, ../includes/templates/template-data/class-bundle-product-template-data.php:695, ../includes/templates/template-data/class-mix-match-product-template-data.php:522
+#: ../includes/utils/class-frontend-scripts.php:379, ../includes/templates/components/item-row.php:162, ../includes/templates/components/mix-match-product-row.php:208, ../includes/templates/template-data/class-bundle-product-template-data.php:700, ../includes/templates/template-data/class-mix-match-product-template-data.php:527, ../includes/templates/campaigns/buy-x-get-y/components/item-card.php:163, ../includes/templates/campaigns/frequently-bought-together/components/fbt-item-row.php:218, ../includes/templates/campaigns/normal-discount/components/product-card.php:142
 msgid "— Select —"
 msgstr ""
 
@@ -3538,7 +3538,7 @@ msgstr ""
 msgid "Add %s"
 msgstr ""
 
-#: ../includes/templates/campaigns/volume-discount/template1.php:97
+#: ../includes/templates/campaigns/volume-discount/template1.php:100
 msgid "Volume discount options"
 msgstr ""
 

@@ -1,3 +1,9 @@
+= 3.2.3 – 23 December 2026 =
+* New: A "Pre-select product options" setting for campaigns with variable products. A product with only one variation shows its options as text instead of a dropdown.
+* Fix: WowRevenue no longer hides other plugins' admin notices. They show below the header, and below the campaign editor.
+* Fix: Layout issues on RTL sites, in the mobile campaign preview, in the Overview carousel, and on unknown admin pages, which showed blank.
+* Fix: Removed the extra gap below the admin bar.
+
 = 3.2.2 – 17 December 2026 =
 * Improvement: Pro feature previews in the campaign builder point to their Preview button, open above or below it to fit the screen, show one at a time, and close when you open one of their links.
 * Improvement: Mix and Match passes each section's spend to extensions, so spending-based section discounts and gifts are priced the same in the preview and the cart.

@@ -40,6 +40,8 @@ if ( empty( $tiers ) ) {
 	return;
 }
 
+$variation_preselect = \Revenue\Includes\Utils\Variation_Selector_Builder::is_preselect_enabled( (array) ( $campaign['campaign_settings'] ?? array() ) );
+
 $is_native = \Revenue\Includes\Utils\Legacy\Campaign_Compatibility::is_native_v3_campaign(
 	$campaign
 );
@@ -66,6 +68,7 @@ if ( $is_native ) {
 	data-trigger-variation-rows="<?php echo esc_attr( $trigger_variation_rows_json ); ?>"
 	data-show-variation-image="<?php echo esc_attr( $show_variation_image ? '1' : '0' ); ?>"
 	data-show-price-per-product="<?php echo esc_attr( $show_price_per_product ? '1' : '0' ); ?>"
+	data-variation-preselect="<?php echo esc_attr( $variation_preselect ? '1' : '0' ); ?>"
 	data-button-text="<?php echo esc_attr( $button_text ); ?>">
 	<?php
 

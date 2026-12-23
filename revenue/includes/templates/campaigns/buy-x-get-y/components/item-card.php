@@ -132,7 +132,11 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 				</div>
 
 				<?php if ( $has_variations ) : ?>
-				<div class="rev-product-variation-wrapper">
+					<?php $single_variation_label = \Revenue\Includes\Utils\Variation_Selector_Builder::single_variation_label( (array) $variation_attributes ); ?>
+					<?php if ( '' !== $single_variation_label ) : ?>
+						<div class="rev-product-variation-single"><?php echo esc_html( $single_variation_label ); ?></div>
+					<?php endif; ?>
+				<div class="rev-product-variation-wrapper"<?php echo '' !== $single_variation_label ? ' style="display: none;"' : ''; ?>>
 					<?php for ( $row_index = 0; $row_index < $qty; $row_index++ ) : ?>
 					<div class="rev-product-variation-container" data-revx-role="bxgy-item-variation-row"
 						data-row-index="<?php echo esc_attr( (string) $row_index ); ?>">
@@ -155,6 +159,9 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 									name="<?php echo esc_attr( $attr_name ); ?>"
 									data-attr-name="<?php echo esc_attr( $data_attr ); ?>"
 									data-options="<?php echo esc_attr( wp_json_encode( $attr_options ) ); ?>">
+									<?php if ( '' === $attr_value ) : ?>
+										<option value="" selected="selected"><?php esc_html_e( '— Select —', 'revenue' ); ?></option>
+									<?php endif; ?>
 									<?php foreach ( $attr_options as $option ) : ?>
 										<?php
 													$option_value = is_array( $option ) ? (string) ( $option['value'] ?? '' ) : (string) $option;

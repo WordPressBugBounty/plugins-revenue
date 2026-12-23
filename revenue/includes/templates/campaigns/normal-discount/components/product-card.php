@@ -115,7 +115,11 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 			</div>
 
 			<?php if ( $is_variable && ! empty( $attributes ) ) : ?>
-			<div class="rev-product-variation-wrapper" data-revx-role="variation-rows">
+				<?php $single_variation_label = \Revenue\Includes\Utils\Variation_Selector_Builder::single_variation_label( (array) $attributes ); ?>
+				<?php if ( '' !== $single_variation_label ) : ?>
+					<div class="rev-product-variation-single"><?php echo esc_html( $single_variation_label ); ?></div>
+				<?php endif; ?>
+			<div class="rev-product-variation-wrapper"<?php echo '' !== $single_variation_label ? ' style="display: none;"' : ''; ?> data-revx-role="variation-rows">
 				<?php
 				$row_count = $quantity > 1 ? $quantity : 1;
 				for ( $row_index = 0; $row_index < $row_count; $row_index++ ) :
@@ -134,6 +138,9 @@ $product_details_class = \Revenue\Includes\Templates\Template_Engine::product_de
 								data-row-index="<?php echo esc_attr( (string) $row_index ); ?>"
 								data-attr-name="<?php echo esc_attr( (string) ( $attr['name'] ?? '' ) ); ?>"
 								data-default-value="<?php echo esc_attr( (string) ( $attr['value'] ?? '' ) ); ?>">
+								<?php if ( '' === (string) ( $attr['value'] ?? '' ) ) : ?>
+									<option value="" selected="selected"><?php esc_html_e( '— Select —', 'revenue' ); ?></option>
+								<?php endif; ?>
 								<?php foreach ( (array) ( $attr['options'] ?? array() ) as $option ) : ?>
 								<option value="<?php echo esc_attr( (string) ( $option['value'] ?? '' ) ); ?>" <?php selected( (string) ( $option['value'] ?? '' ), (string) ( $attr['value'] ?? '' ) ); ?>>
 									<?php echo esc_html( (string) ( $option['label'] ?? '' ) ); ?>
