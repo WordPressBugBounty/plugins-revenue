@@ -42,6 +42,13 @@ if ( empty( $tiers ) ) {
 
 $variation_preselect = \Revenue\Includes\Utils\Variation_Selector_Builder::is_preselect_enabled( (array) ( $campaign['campaign_settings'] ?? array() ) );
 
+// The tier cards read the variations from WooCommerce's form, which omits them on products with many.
+$missing_form_variations = $is_variable_product
+	? \Revenue\Includes\Utils\Variation_Selector_Builder::missing_form_variations( $first_product_id )
+	: array();
+// JSON_HEX_AMP because esc_attr() leaves an entity in an option value alone, and the browser would decode it.
+$missing_form_variations_json = (string) wp_json_encode( $missing_form_variations, JSON_HEX_AMP );
+
 $is_native = \Revenue\Includes\Utils\Legacy\Campaign_Compatibility::is_native_v3_campaign(
 	$campaign
 );
@@ -66,6 +73,9 @@ if ( $is_native ) {
 	data-pricing-basis="<?php echo esc_attr( $pricing_basis ); ?>"
 	data-trigger-variation-ids="<?php echo esc_attr( $trigger_variation_ids_json ); ?>"
 	data-trigger-variation-rows="<?php echo esc_attr( $trigger_variation_rows_json ); ?>"
+	<?php if ( $missing_form_variations ) : ?>
+		data-form-variations="<?php echo esc_attr( $missing_form_variations_json ); ?>"
+	<?php endif; ?>
 	data-show-variation-image="<?php echo esc_attr( $show_variation_image ? '1' : '0' ); ?>"
 	data-show-price-per-product="<?php echo esc_attr( $show_price_per_product ? '1' : '0' ); ?>"
 	data-variation-preselect="<?php echo esc_attr( $variation_preselect ? '1' : '0' ); ?>"

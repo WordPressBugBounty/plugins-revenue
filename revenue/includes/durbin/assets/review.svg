@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 200" fill="none">
+  <defs>
+    <linearGradient id="awning" x2="0" y2="1">
+      <stop stop-color="#2ec38e"/><stop offset="1" stop-color="#008151"/>
+    </linearGradient>
+    <path id="star" d="M0-12 3.6-4 12-3 5.8 3 7 11 0 7-7 11-5.8 3-12-3-3.6-4Z" fill="#ffbb38"/>
+    <g id="box">
+      <rect width="54" height="42" rx="4" fill="#ed9948"/>
+      <path d="M3 0h38v42H3q-3 0-3-3V3q0-3 3-3" fill="#ffca7c"/>
+      <path d="M15 0h11v15l-5-3-6 3" fill="#fff2d8"/>
+      <path d="M8 33h11" stroke="#b96a2a" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path d="M58 182C-9 98 101 62 151 44c119-44 147 28 170 58 24 32 16 62-2 80" fill="#e6f7ef"/>
+  <ellipse cx="187" cy="181" rx="149" ry="8" fill="#b8e4d3"/>
+  <rect x="101" y="73" width="178" height="107" rx="5" fill="#70d5ac"/>
+  <rect x="113" y="98" width="68" height="82" rx="4" fill="#004e36"/>
+  <rect x="123" y="109" width="48" height="50" rx="3" fill="#ccf2e2"/>
+  <path d="m131 144 26-27m-15 30 20-21" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <rect x="194" y="99" width="71" height="63" rx="4" fill="#008151"/>
+  <rect x="198" y="103" width="63" height="54" rx="2" fill="#e7fff4"/>
+  <path d="M208 148v-14m14 14v-23m15 23v-18m15 18v-33" stroke="#1aa879" stroke-width="8" stroke-linecap="round"/>
+  <rect x="107" y="8" width="166" height="41" rx="12" fill="#fff" stroke="#ccece0" stroke-width="2"/>
+  <use href="#star" x="130" y="28"/><use href="#star" x="160" y="28"/><use href="#star" x="190" y="28"/><use href="#star" x="220" y="28"/><use href="#star" x="250" y="28"/>
+  <path d="M108 53h164l23 25a15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0Z" fill="url(#awning)"/>
+  <path d="M131 53h24l-10 25a15 15 0 0 1-30 0Zm48 0h22l4 25a15 15 0 0 1-30 0Zm46 0h24l16 25a15 15 0 0 1-30 0Z" fill="#fff"/>
+  <use href="#box" x="247" y="140"/><use href="#box" x="61" y="139"/>
+  <g transform="translate(215 154) scale(.7)"><use href="#box"/></g>
+  <path d="M70 92v-8m-4 4h8m230 29v-12m-6 6h12M87 36v-10m-5 5h10" stroke="#1aa879" stroke-width="4" stroke-linecap="round"/>
+  <path d="m307 64 9-7M59 112l-7-5m249-63 3-9" stroke="#f6aa47" stroke-width="5" stroke-linecap="round"/>
+</svg>

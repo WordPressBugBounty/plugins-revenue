@@ -47,6 +47,29 @@ class External_Urls {
 	const WP_ORG_BASE = 'https://wordpress.org';
 
 	/**
+	 * WordPress.org login. Returns the visitor to the page they asked for.
+	 *
+	 * @var string
+	 */
+	const WP_ORG_LOGIN = 'https://login.wordpress.org/';
+
+	/**
+	 * WPXPO endpoint for explicitly submitted data sharing and deactivation feedback,
+	 * disclosed in readme.txt under External services.
+	 *
+	 * @var string
+	 */
+	const DURBIN = 'https://inside.wpxpo.com/wp-json/durbin/v1/analytics';
+
+	/**
+	 * WPXPO endpoint that receives support tickets. The Support page posts to it only on submit;
+	 * disclosed in readme.txt under External services.
+	 *
+	 * @var string
+	 */
+	const SUPPORT_MAIL = 'https://wpxpo.com/wp-json/v2/support_mail';
+
+	/**
 	 * Build a URL on the product site.
 	 *
 	 * @param string $path Path relative to the site root, e.g. `/docs/`.
@@ -137,6 +160,18 @@ class External_Urls {
 	}
 
 	/**
+	 * New topic form on the support forum, reached through the WordPress.org login.
+	 *
+	 * The forum drops logged-out visitors on the topic list. The login returns them to the form,
+	 * and passes logged-in visitors straight there.
+	 *
+	 * @return string
+	 */
+	public static function wp_org_new_topic() {
+		return add_query_arg( 'redirect_to', rawurlencode( self::wp_org_support() . '/#new-topic-0' ), self::WP_ORG_LOGIN );
+	}
+
+	/**
 	 * WordPress.org plugin directory URL for a given plugin slug.
 	 *
 	 * @param string $slug Plugin slug.
@@ -175,6 +210,9 @@ class External_Urls {
 			'checkout'      => self::checkout(),
 			'wpOrg'         => self::WP_ORG_BASE,
 			'wpOrgSupport'  => self::wp_org_support(),
+			'wpOrgNewTopic' => self::wp_org_new_topic(),
+			'supportMail'   => self::SUPPORT_MAIL,
+			'dataPolicy'    => self::wpxpo( '/policy/data-collection/' ),
 			'wpOrgReviews'  => self::wp_org_reviews(),
 		);
 	}

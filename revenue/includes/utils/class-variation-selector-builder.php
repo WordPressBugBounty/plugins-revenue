@@ -224,6 +224,39 @@ class Variation_Selector_Builder {
 	}
 
 	/**
+	 * The variation rows WooCommerce leaves out of its own add to cart form.
+	 *
+	 * Above `woocommerce_ajax_variation_threshold` (30 by default) the form carries `false` instead of
+	 * its variations and looks each one up by AJAX, so a chooser that reads the form has no options.
+	 * The rows are WooCommerce's own, so plugins that filter `woocommerce_available_variation` (prices,
+	 * role restrictions) still apply, trimmed to the fields the storefront reads.
+	 *
+	 * @param int|\WC_Product $product Product ID or object.
+	 * @return array<int, array<string, mixed>> Empty when the form already carries the variations.
+	 */
+	public static function missing_form_variations( $product ): array {
+		$product = $product instanceof \WC_Product ? $product : wc_get_product( (int) $product );
+
+		if ( ! $product instanceof \WC_Product_Variable ) {
+			return array();
+		}
+
+		// Same check as woocommerce_variable_add_to_cart().
+		if ( count( $product->get_children() ) <= apply_filters( 'woocommerce_ajax_variation_threshold', 30, $product ) ) {
+			return array();
+		}
+
+		$fields = array_flip( array( 'variation_id', 'attributes', 'display_price', 'display_regular_price', 'is_in_stock', 'is_purchasable', 'variation_is_active' ) );
+
+		return array_map(
+			static function ( $row ) use ( $fields ): array {
+				return array_intersect_key( (array) $row, $fields );
+			},
+			$product->get_available_variations()
+		);
+	}
+
+	/**
 	 * Where a variation chooser starts.
 	 *
 	 * The product's WooCommerce default ("Default Form Values") when a buyable variation offers it,

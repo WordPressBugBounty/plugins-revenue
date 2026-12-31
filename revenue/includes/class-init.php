@@ -79,6 +79,9 @@ final class Init {
 		register_activation_hook( REVENUE_FILE, array( __NAMESPACE__ . '\\Activation', 'activate' ) );
 		register_deactivation_hook( REVENUE_FILE, array( __NAMESPACE__ . '\\Deactivation', 'deactivate' ) );
 
+		register_activation_hook( REVENUE_FILE, array( Review_Popup::class, 'activate' ) );
+		add_action( 'init', array( Onboarding::class, 'init' ), 20 );
+
 		$this->include_ajax();
 
 		$this->include_revenue_menu();

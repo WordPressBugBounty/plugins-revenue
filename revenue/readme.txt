@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 3.2.3
+Stable tag: 3.2.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -55,7 +55,7 @@ These features are not part of the free plugin. They become available with the W
 
 = Source code and build tools =
 
-Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.2.3 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
+Source repository: [v3-release branch](https://bitbucket.org/wpstabon/revenue/src/v3-release/). Development builds for version 3.2.4 use Node.js 24.11.1: run `npm ci --include=dev`, then `npm run build` from the corresponding source checkout. The installable ZIP contains runtime files and THIRD-PARTY-NOTICES.txt.
 
 = Translations =
 
@@ -63,7 +63,10 @@ WowRevenue is translation-ready and works with WPML and Loco Translate. You can 
 
 == External services ==
 
-**AI assistants (MCP):** Connected AI provider receives WowRevenue data, server IP, WordPress version and site URL. MCP Adapter plugin is downloaded from [wordpress.org](https://wordpress.org/) will receive your IP ([Privacy](https://wordpress.org/about/privacy/))
+* **Optional data sharing and feedback (WPXPO).** Allowing data sharing in setup or choosing Keep me updated sends a one-time report to https://inside.wpxpo.com/wp-json/durbin/v1/analytics for product improvements, updates and occasional offers. It includes your name, account email (or the address you confirm in the banner), site URL, active theme, active and inactive plugin names and slugs, plugin identifier, action, prompt and test group. The service also receives the server IP address. Send & Deactivate sends these details with your account email, selected reason and optional comments for troubleshooting and possible follow-up. If delivery is interrupted, you can retry after five minutes. This may send the same information twice. We never retry automatically. Skipping, declining and dismissing send nothing. Campaign and order counts stay on your site. [Privacy](https://www.wpxpo.com/policy/data-collection/) · [Terms](https://www.wpxpo.com/terms-and-conditions/)
+* **WPXPO support.** Submitting a ticket sends the form data to https://wpxpo.com/wp-json/v2/support_mail. [Privacy](https://www.wpxpo.com/policy/data-collection/)
+* **AI assistants (MCP).** Off by default. When an administrator turns this on and connects an assistant, its provider receives the WowRevenue data the assistant requests: campaigns, performance figures, product and category details, and settings. When a web app signs in or renews its connection, your site may also request the app's public details from claude.ai, claude.com, chatgpt.com, chat.openai.com or vscode.dev to verify it. That request shares your server IP address, WordPress version and site URL. Anthropic (Claude): [Privacy](https://www.anthropic.com/legal/privacy) · [Terms](https://www.anthropic.com/legal/consumer-terms). OpenAI (ChatGPT): [Privacy](https://openai.com/policies/privacy-policy/) · [Terms](https://openai.com/policies/terms-of-use/). Google (Gemini): [Privacy](https://policies.google.com/privacy) · [Terms](https://policies.google.com/terms). Microsoft (VS Code): [Privacy](https://privacy.microsoft.com/privacystatement) · [Terms](https://www.microsoft.com/servicesagreement).
+* **WordPress.org.** Clicking the button to install MCP Adapter downloads it from [WordPress.org](https://wordpress.org/plugins/mcp-adapter/), which receives your server IP address, WordPress version and site URL. [Privacy](https://wordpress.org/about/privacy/)
 
 == Installation == 
 
@@ -120,17 +123,18 @@ Yes. Please use the plugin's support forum on WordPress.org.
 
 == Changelog ==
 
+= 3.2.4 – 31 December 2026 =
+* New: A setup guide that helps new stores create their first bundle. You can also open it from Quick Access on the Overview screen.
+* New: A Support page where administrators can submit a ticket.
+* Update: Legacy Campaigns are deprecated and will be removed on February 28, 2027.
+* Fix: Volume Discount campaigns show the variation options of products with more than 30 variations.
+* Fix: The More menu lines up with the other tabs in the admin header.
+
 = 3.2.3 – 23 December 2026 =
 * New: A "Pre-select product options" setting for campaigns with variable products. A product with only one variation shows its options as text instead of a dropdown.
 * Fix: WowRevenue no longer hides other plugins' admin notices. They show below the header, and below the campaign editor.
 * Fix: Layout issues on RTL sites, in the mobile campaign preview, in the Overview carousel, and on unknown admin pages, which showed blank.
 * Fix: Removed the extra gap below the admin bar.
-
-= 3.2.2 – 17 December 2026 =
-* Improvement: Pro feature previews in the campaign builder point to their Preview button, open above or below it to fit the screen, show one at a time, and close when you open one of their links.
-* Improvement: Mix and Match passes each section's spend to extensions, so spending-based section discounts and gifts are priced the same in the preview and the cart.
-* Fix: Bundle and Mix and Match products keep the shopper's chosen items when WPC AJAX Add to Cart is active.
-* Fix: The Free Shipping preview in the Bundle, Buy X Get Y, Frequently Bought Together and Mix and Match Pro feature lists links to that campaign's documentation.
 
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/revenue/trunk/changelog.txt).

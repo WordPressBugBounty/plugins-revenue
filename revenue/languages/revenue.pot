@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: WowRevenue <support@wowrevenue.com>\n"
 "Last-Translator: WowRevenue <support@wowrevenue.com>\n"
-"POT-Creation-Date: 2026-12-23 11:40+0000\n"
+"POT-Creation-Date: 2026-12-31 09:23+0000\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/revenue\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -17,20 +17,46 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../includes/class-init.php:383
+#: ../includes/class-init.php:386
 msgid "Create Bundle"
 msgstr ""
 
-#: ../includes/class-init.php:394
+#: ../includes/class-init.php:397
 msgid "Upgrade"
 msgstr ""
 
-#: ../includes/class-init.php:412, ../includes/class-init.php:412
+#: ../includes/class-init.php:415, ../includes/class-init.php:415
 msgid "Docs"
 msgstr ""
 
-#: ../includes/class-init.php:413, ../includes/class-init.php:413
+#: ../includes/class-init.php:416, ../includes/class-init.php:416, ../includes/utils/class-revenue-options.php:159
 msgid "Support"
+msgstr ""
+
+#. translators: %s: Number of campaigns. Keep the number inside the span.
+#: ../includes/class-milestones.php:30
+msgid "<span>%s</span> campaign in WowRevenue!"
+msgid_plural "<span>%s</span> campaigns in WowRevenue!"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../includes/class-milestones.php:22
+msgid "Your store is taking orders with WowRevenue"
+msgstr ""
+
+#: ../includes/class-milestones.php:35
+msgid "Get important WowRevenue updates by email, including new campaign options and fixes. We’ll send the occasional offer too."
+msgstr ""
+
+#. translators: %s: Number of paid orders with a WowRevenue campaign. Keep the number inside the span.
+#: ../includes/class-milestones.php:47
+msgid "<span>%s</span> order with WowRevenue!"
+msgid_plural "<span>%s</span> orders with WowRevenue!"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../includes/class-onboarding.php:71
+msgid "Could not save setup progress."
 msgstr ""
 
 #: ../includes/class-revenue-ajax.php:113, ../includes/class-revenue-ajax.php:138
@@ -76,6 +102,10 @@ msgstr ""
 #: ../includes/class-revenue-functions.php:496
 msgctxt "Admin Menu Title"
 msgid "WowRevenue"
+msgstr ""
+
+#: ../includes/class-review-popup.php:130
+msgid "Could not save the review preference."
 msgstr ""
 
 #. translators: %s: Field name.
@@ -190,6 +220,198 @@ msgstr ""
 #: ../includes/db/class-campaigns-db.php:1776, ../includes/legacy-v2/class-revenue-functions.php:169
 msgctxt "Campaign Statuses"
 msgid "Publish"
+msgstr ""
+
+#: ../includes/durbin/class-client.php:43
+msgid "Invalid consent request."
+msgstr ""
+
+#: ../includes/durbin/class-client.php:46, ../includes/durbin/class-notice.php:179
+msgid "Enter a full email address, like name@yourstore.com."
+msgstr ""
+
+#: ../includes/durbin/class-client.php:59
+msgid "A different choice was already saved. Please reload."
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:63
+msgid "The plugin is not working"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:64
+msgid "Limited features on the free version"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:65
+msgid "I found a better plugin"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:66
+msgid "It's a temporary deactivation"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:67
+msgid "Suddenly stopped working"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:68
+msgid "Conflicting with a plugin/theme"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:76
+msgid "What happened? Tell us and we will look into it."
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:80
+msgid "Which plugin?"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:81
+msgid "Which plugin or theme?"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:101, ../includes/durbin/class-notice.php:211
+msgid "Close"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:102
+msgid "Sorry to see you go"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:104
+msgid "What went wrong? Takes 5 seconds, and our team reads every answer."
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:114
+msgid "Send & Deactivate shares your answer, account email and site info"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:115
+msgid "What information is shared?"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:116
+msgid "Your answer, account email, name, site URL, active theme, installed plugins (active and inactive), server IP address, plugin identifier, prompt and test group, sent to WPXPO (wpxpo.com). WPXPO may send you a follow-up email."
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:117
+msgid "with WPXPO, so we can look into it."
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:118
+msgid "Privacy Policy"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:121
+msgid "Send & Deactivate"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:122, ../includes/mcp/class-oauth-consent.php:261
+msgid "Cancel"
+msgstr ""
+
+#: ../includes/durbin/class-deactivation.php:123
+msgid "Skip & Deactivate"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: ../includes/durbin/class-deactivation.php:131
+msgid "Deactivating %s…"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:168
+msgid "We couldn’t confirm your earlier request. Check the email address before trying again. WPXPO may receive the same information twice."
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:174
+msgid "Send to"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:177
+msgid "Sending…"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:177
+msgid "Try again"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:177
+msgid "Keep me updated"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:179
+msgid "That didn’t go through. Your email is still here, so just try again."
+msgstr ""
+
+#. translators: Keep the <toggle> and <policy> tags. The first opens the list of shared details, the second links to the privacy policy.
+#: ../includes/durbin/class-notice.php:185
+msgid "Also shares your name and site details with WPXPO, never customer or order data. <toggle>See what’s shared</toggle> or read the <policy>privacy policy</policy>."
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:187
+msgid "Hide what’s shared"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:203
+msgid "You’re on the list"
+msgstr ""
+
+#. translators: 1: plugin name, 2: email address.
+#: ../includes/durbin/class-notice.php:207
+msgid "Important %1$s updates will go to %2$s."
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:211
+msgid "Dismiss without sharing"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:218
+msgid "About you"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:219
+msgid "The email address above and your name"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:222
+msgid "About your site"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:223
+msgid "Site URL, server IP address and active theme"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:226
+msgid "Your plugins"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:227
+msgid "Names of installed plugins, active and inactive"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:230
+msgid "About this request"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: ../includes/durbin/class-notice.php:234
+msgid "That it came from %s, with the prompt and test group you saw"
+msgstr ""
+
+#: ../includes/durbin/class-notice.php:239
+msgid "Sent once to wpxpo.com when you press Keep me updated. We use site details to decide what to build next."
+msgstr ""
+
+#: ../includes/durbin/class-option-lock.php:26
+msgid "Another choice is being saved. Please retry."
+msgstr ""
+
+#: ../includes/durbin/class-state.php:84
+msgid "Consent information is unavailable."
+msgstr ""
+
+#: ../includes/durbin/class-state.php:112
+msgid "Could not save your choice."
 msgstr ""
 
 #: ../includes/integrations/class-integration-api.php:47
@@ -1128,7 +1350,7 @@ msgstr ""
 msgid "AI tools access could not be saved."
 msgstr ""
 
-#: ../includes/mcp/class-admin-page.php:254, ../includes/mcp/class-admin-page.php:254, ../includes/utils/class-revenue-options.php:139
+#: ../includes/mcp/class-admin-page.php:254, ../includes/mcp/class-admin-page.php:254, ../includes/utils/class-revenue-options.php:156
 msgid "Mcp Tools"
 msgstr ""
 
@@ -1864,10 +2086,6 @@ msgstr ""
 
 #: ../includes/mcp/class-oauth-consent.php:251
 msgid "Changes apply to your live store. Only allow apps you trust and opened yourself."
-msgstr ""
-
-#: ../includes/mcp/class-oauth-consent.php:261
-msgid "Cancel"
 msgstr ""
 
 #: ../includes/mcp/class-oauth-consent.php:263
@@ -2741,19 +2959,19 @@ msgstr ""
 msgid "Upgrade to Pro - Up to 40% Off"
 msgstr ""
 
-#: ../includes/utils/class-revenue-options.php:130
+#: ../includes/utils/class-revenue-options.php:147
 msgid "Overview"
 msgstr ""
 
-#: ../includes/utils/class-revenue-options.php:131
+#: ../includes/utils/class-revenue-options.php:148
 msgid "Bundles"
 msgstr ""
 
-#: ../includes/utils/class-revenue-options.php:134
+#: ../includes/utils/class-revenue-options.php:151
 msgid "Analytics"
 msgstr ""
 
-#: ../includes/utils/class-revenue-options.php:136
+#: ../includes/utils/class-revenue-options.php:153
 msgid "Legacy Campaigns"
 msgstr ""
 
@@ -3538,7 +3756,7 @@ msgstr ""
 msgid "Add %s"
 msgstr ""
 
-#: ../includes/templates/campaigns/volume-discount/template1.php:100
+#: ../includes/templates/campaigns/volume-discount/template1.php:110
 msgid "Volume discount options"
 msgstr ""
 

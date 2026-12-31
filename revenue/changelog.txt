@@ -1,3 +1,10 @@
+= 3.2.4 – 31 December 2026 =
+* New: A setup guide that helps new stores create their first bundle. You can also open it from Quick Access on the Overview screen.
+* New: A Support page where administrators can submit a ticket.
+* Update: Legacy Campaigns are deprecated and will be removed on February 28, 2027.
+* Fix: Volume Discount campaigns show the variation options of products with more than 30 variations.
+* Fix: The More menu lines up with the other tabs in the admin header.
+
 = 3.2.3 – 23 December 2026 =
 * New: A "Pre-select product options" setting for campaigns with variable products. A product with only one variation shows its options as text instead of a dropdown.
 * Fix: WowRevenue no longer hides other plugins' admin notices. They show below the header, and below the campaign editor.

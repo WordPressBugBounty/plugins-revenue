@@ -9,6 +9,10 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+require_once __DIR__ . '/includes/durbin/class-option-lock.php';
+require_once __DIR__ . '/includes/durbin/class-state.php';
+require_once __DIR__ . '/includes/class-review-popup.php';
+
 /**
  * Determine whether this site has enabled cleanup on uninstall.
  *
@@ -55,6 +59,9 @@ function revenue_remove_ai_tools_data() {
  */
 function revenue_cleanup_current_blog() {
 	revenue_remove_ai_tools_data();
+	\Revenue\Includes\Durbin\State::uninstall( 'revenue' );
+	\Revenue\Includes\Review_Popup::uninstall();
+	delete_option( 'revenue_onboarding_complete' );
 
 	if ( ! revenue_should_cleanup_on_uninstall() ) {
 		return false;
@@ -145,6 +152,8 @@ function revenue_run_uninstall() {
 			$site_count = count( $sites );
 			$offset    += $site_count;
 		} while ( 100 === $site_count );
+
+		delete_site_option( 'revenue_review_activated_at' );
 
 		// If we cleaned any site, also remove network-level transients for the same prefix.
 		if ( $did_any_cleanup ) {

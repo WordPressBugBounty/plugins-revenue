@@ -41,6 +41,8 @@ class Revenue_Options {
 		add_action( 'woocommerce_json_search_found_products', array( $this, 'modify_woocommerce_product_search_response' ) );
 		add_filter( 'woocommerce_json_search_found_categories', array( $this, 'modify_woocommerce_category_search_response' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
+		// Runs just before admin_notices, so every notice callback is already registered.
+		add_action( 'in_admin_header', array( $this, 'clear_interface' ) );
 	}
 
 
@@ -96,8 +98,23 @@ class Revenue_Options {
 			}
 		}
 	}
-	/** Compatibility method; notices remain owned by the callbacks that registered them. */
+
+	/**
+	 * Remove admin notices from the full-screen Revenue dashboard. Other admin screens keep them.
+	 *
+	 * Revenue's own notices print on `revenue_before_dashboard` instead.
+	 *
+	 * @return void
+	 */
 	public function clear_interface() {
+		$screen = get_current_screen();
+		if ( ! $screen || 'toplevel_page_revenue' !== $screen->id ) {
+			return;
+		}
+
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
+		remove_all_actions( 'in_admin_header' );
 	}
 
 	/**
@@ -138,6 +155,8 @@ class Revenue_Options {
 			if ( current_user_can( \Revenue\Includes\MCP\Access::CAPABILITY ) ) {
 				$submenu[ $slug ][] = array( __( 'Mcp Tools', 'revenue' ), \Revenue\Includes\MCP\Access::CAPABILITY, 'admin.php?page=' . $slug . '#/mcp' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- add our own hash-route submenu entry; WordPress has no hash-route registration API.
 			}
+
+			$submenu[ $slug ][] = array( __( 'Support', 'revenue' ), $capability, 'admin.php?page=' . $slug . '#/support' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- add our own hash-route submenu entry; WordPress has no hash-route registration API.
 
 			$submenu[ $slug ] = apply_filters( 'revenue_submenu_slugs', $submenu[ $slug ], $slug ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- order only our plugin submenu entries; no core ordering API exists.
 
@@ -213,6 +232,8 @@ class Revenue_Options {
 		$user_info = get_userdata( get_current_user_id() );
 
 		$localize_data = array(
+			'reviewPopup'                      => ! revenue()->is_whitelabel_enabled(),
+			'onboarding'                       => \Revenue\Includes\Onboarding::settings(),
 			'mcp'                              => array(
 				'canManage' => current_user_can( \Revenue\Includes\MCP\Access::CAPABILITY ),
 				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
@@ -269,6 +290,12 @@ class Revenue_Options {
 				$rate = $wpdb->get_var( "SELECT tax_rate FROM {$wpdb->prefix}woocommerce_tax_rates WHERE tax_rate IS NOT NULL AND tax_rate > 0 ORDER BY tax_rate_id ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- static query on prefixed WC table, no user input
 				return $rate ? (float) $rate : 0;
 			} )(),
+			// Prefills the ticket form on the Support page. Nothing is sent until the form is submitted.
+			'support'                          => array(
+				'canSubmit' => current_user_can( 'manage_options' ),
+				'name'      => $current_user->display_name,
+				'email'     => $current_user->user_email,
+			),
 			'pro'                              => array(
 				'upgradeUrl' => External_Urls::pricing(),
 			),
@@ -352,6 +379,8 @@ class Revenue_Options {
 			die( 'Sorry, you are not allowed to access WowRevenue.' );
 		}
 
+		// The app moves these notices below its header, outside the WordPress notice stack.
+		do_action( 'revenue_before_dashboard' );
 		?>
 
 

@@ -1,0 +1,390 @@
+.revenue-durbin-notice.notice {
+	--revenue-durbin-accent: #008151;
+	--revenue-durbin-accent-dark: #006542;
+	--revenue-durbin-tint: #e6f7ef;
+
+	display: block; /* The app's .inline utility would otherwise win on its own dashboard. */
+	box-sizing: border-box;
+	overflow: hidden;
+	padding: 0;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+	color: #1d2327;
+	transition: opacity 0.2s ease;
+}
+
+.revenue-durbin-notice.notice.is-leaving {
+	opacity: 0;
+}
+
+.revenue-durbin-slot {
+	margin-top: 20px;
+	min-width: 0;
+}
+
+.revenue-durbin-slot:empty {
+	display: none;
+}
+
+.revenue-durbin-slot .revenue-durbin-notice.notice.inline {
+	margin: 0;
+}
+
+.revenue-durbin-notice.notice[hidden],
+.revenue-durbin-notice [hidden] {
+	display: none !important;
+}
+
+.revenue-durbin-notice *,
+.revenue-durbin-notice *::before,
+.revenue-durbin-notice *::after {
+	box-sizing: border-box;
+}
+
+.revenue-durbin-main {
+	display: flex;
+	min-height: 148px;
+}
+
+.revenue-durbin-art {
+	display: flex;
+	flex: 0 0 156px;
+	align-items: center;
+	justify-content: center;
+	background: var(--revenue-durbin-tint);
+}
+
+/* Show a tick only after the report arrives. */
+.revenue-durbin-notice.is-done .revenue-durbin-art {
+	position: relative;
+}
+
+.revenue-durbin-notice.is-done .revenue-durbin-art::after {
+	content: "";
+	position: absolute;
+	top: calc(50% + 23px);
+	left: calc(50% + 27px);
+	width: 27px;
+	height: 27px;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	background: #1a7f45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3Cpath d='M5.5 10.5l3.6 3.6 6.4-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%;
+}
+
+.revenue-durbin-ask {
+	display: flex;
+	flex: 1 1 0;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 36px;
+	min-width: 0;
+	padding-block: 22px;
+	padding-inline: 28px 4px;
+}
+
+.revenue-durbin-copy {
+	flex: 1 1 360px;
+	min-width: 0;
+}
+
+.revenue-durbin-notice .revenue-durbin-icon {
+	display: none;
+}
+
+.revenue-durbin-notice.notice h2 {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.35;
+	text-wrap: balance;
+}
+
+.revenue-durbin-notice.notice .revenue-durbin-copy h2 span {
+	color: var(--revenue-durbin-accent);
+}
+
+.revenue-durbin-notice.notice h2:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.revenue-durbin-notice.notice p {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.revenue-durbin-notice.notice h2 + p {
+	margin-top: 6px;
+}
+
+.revenue-durbin-form {
+	display: flex;
+	flex: 1 1 400px;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	max-width: 480px;
+	margin: 0;
+}
+
+.revenue-durbin-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.revenue-durbin-field {
+	display: flex;
+	flex: 1 1 260px;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	height: 44px;
+	padding-inline: 12px;
+	border: 1px solid #8c8f94;
+	border-radius: 6px;
+	background: #fff;
+	font-size: 14px;
+	cursor: text;
+}
+
+.revenue-durbin-field:focus-within {
+	border-color: var(--revenue-durbin-accent);
+	box-shadow: 0 0 0 1px var(--revenue-durbin-accent);
+}
+
+.revenue-durbin-field:has([aria-invalid="true"]) {
+	border-color: #b32d2e;
+	box-shadow: 0 0 0 1px #b32d2e;
+}
+
+.revenue-durbin-field span {
+	flex: none;
+	font-weight: 600;
+}
+
+.revenue-durbin-notice .revenue-durbin-field input[type="email"] {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	height: 40px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	outline: none;
+}
+
+.revenue-durbin-notice .revenue-durbin-allow {
+	height: 44px;
+	padding: 0 22px;
+	border: 0;
+	border-radius: 6px;
+	background: var(--revenue-durbin-accent);
+	color: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.revenue-durbin-notice .revenue-durbin-allow:hover {
+	background: var(--revenue-durbin-accent-dark);
+}
+
+.revenue-durbin-notice .revenue-durbin-allow:disabled {
+	background: var(--revenue-durbin-accent-dark);
+	cursor: progress;
+}
+
+.revenue-durbin-notice button:focus-visible,
+.revenue-durbin-notice a:focus-visible {
+	border-radius: 6px;
+	box-shadow: none;
+	outline: 2px solid #1d2327;
+	outline-offset: 2px;
+}
+
+.revenue-durbin-notice.notice .revenue-durbin-error {
+	color: #b32d2e;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.revenue-durbin-notice.notice .revenue-durbin-shares {
+	font-size: 13px;
+}
+
+.revenue-durbin-notice .revenue-durbin-toggle {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+.revenue-durbin-notice .revenue-durbin-toggle,
+.revenue-durbin-notice .revenue-durbin-shares a {
+	color: var(--revenue-durbin-accent-dark);
+	text-decoration: underline;
+}
+
+.revenue-durbin-notice .revenue-durbin-toggle:hover,
+.revenue-durbin-notice .revenue-durbin-shares a:hover {
+	color: #1d2327;
+}
+
+.revenue-durbin-done {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+	padding-block: 22px;
+	padding-inline: 28px 4px;
+	overflow-wrap: anywhere;
+}
+
+.revenue-durbin-notice .revenue-durbin-close {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin-block-start: 6px;
+	margin-inline-end: 6px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #50575e;
+	cursor: pointer;
+}
+
+.revenue-durbin-notice .revenue-durbin-close:hover {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.revenue-durbin-fields {
+	padding-block: 18px 20px;
+	padding-inline: 28px;
+	border-top: 1px solid #dcdcde;
+	background: #f6f7f7;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+/* Line the shared details up with the heading beside the illustration. */
+.revenue-durbin-main:has(.revenue-durbin-art) + .revenue-durbin-fields {
+	padding-inline-start: 184px;
+}
+
+.revenue-durbin-fields dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 28px;
+	margin: 0;
+}
+
+.revenue-durbin-fields dl > div {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.revenue-durbin-fields dt {
+	font-weight: 600;
+}
+
+.revenue-durbin-fields dd {
+	margin: 2px 0 0;
+}
+
+.revenue-durbin-notice.notice .revenue-durbin-fields p {
+	margin-top: 14px;
+	font-size: 13px;
+}
+
+@media (max-width: 782px) {
+
+	.revenue-durbin-main {
+		position: relative;
+		min-height: 0;
+	}
+
+	.revenue-durbin-art {
+		display: none;
+	}
+
+	.revenue-durbin-ask,
+	.revenue-durbin-done {
+		padding: 18px;
+	}
+
+	.revenue-durbin-copy {
+		display: grid;
+		flex-basis: 100%;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.revenue-durbin-notice .revenue-durbin-icon {
+		display: block;
+		align-self: start;
+	}
+
+	.revenue-durbin-copy h2,
+	.revenue-durbin-done h2 {
+		padding-inline-end: 32px !important;
+	}
+
+	.revenue-durbin-notice.notice .revenue-durbin-copy p {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+
+	.revenue-durbin-form {
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.revenue-durbin-field,
+	.revenue-durbin-notice .revenue-durbin-allow {
+		flex: 1 1 100%;
+	}
+
+	.revenue-durbin-notice .revenue-durbin-close {
+		position: absolute;
+		top: 0;
+		inset-inline-end: 0;
+		margin: 4px;
+	}
+
+	.revenue-durbin-main + .revenue-durbin-fields {
+		padding-inline: 18px !important;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.revenue-durbin-notice.notice,
+	.revenue-durbin-notice .revenue-durbin-allow {
+		transition: none;
+	}
+}
